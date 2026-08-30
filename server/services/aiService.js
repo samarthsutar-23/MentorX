@@ -27,7 +27,7 @@ const schema = { type: 'object', additionalProperties: false, required: ['userPr
 export const generatePersonalizedIdeas = async ({ profile, requirements }) => {
   // Free local mentor: deterministic personalization with no external API, key, or billing.
   // An OpenAI integration can be added later without changing the controller or route.
-  return generateFreePersonalizedIdeas({ profile, requirements });
+  return generateIndependentPersonalizedIdeas({ profile, requirements });
   /* Paid provider integration kept below for future opt-in use.
   const context = { profile: { name: profile.name, skills: profile.skills, interests: profile.interests, experience: profile.experience, college: profile.college, branch: profile.branch }, requirements };
   const instructions = `You are a personalized project mentor. Generate realistic, implementable project ideas tailored only to this user context: ${JSON.stringify(context)}. Rank the five best ideas first. Estimate suitability using the requested profile, time, budget, team and skills. Never expose hidden reasoning. If requirements are unrealistic, scope down to an MVP and explain this in potentialChallenges/recommendedImprovements. Return only the required JSON schema.`;
@@ -130,4 +130,54 @@ function generateFreePersonalizedIdeas({ profile, requirements }) {
     recommendedImprovements: ['Build the smallest working version first.', 'Interview 5–10 target users before expanding features.', 'Add analytics only after the main workflow is stable.']
   }));
   return { userProfileSummary: { skillLevel: requirements.experienceLevel, mainSkills: allSkills, preferredTechnologies: requirements.preferredTechnologies, domain: requirements.domain, teamSize: requirements.teamSize, availableTime: requirements.availableTime, budget: requirements.budget }, ideas };
+}
+
+function generateIndependentPersonalizedIdeas({ profile, requirements }) {
+  const technologies = [...new Set(requirements.preferredTechnologies)].slice(0, 6);
+  const skills = [...new Set([...profile.skills, ...requirements.technicalSkills])].slice(0, 8);
+  const objective = requirements.objective.replace(/[.!?]+$/, '');
+  const compact = compactScope(requirements);
+  const domain = requirements.domain;
+  const firstTechnology = technologies[0] || 'web technologies';
+  const variants = [
+    { name: 'Focused MVP', angle: 'one essential user journey', feature: ['Guided onboarding for the primary user', 'One clear workflow that solves the core problem', 'Simple saved progress and status updates', 'Feedback prompt after the core action'], challenge: ['Keep the first release limited to one high-value workflow.', 'Validate the core journey with a small group before expanding.'], next: ['Build the smallest usable version around the main objective.', 'Interview target users after they complete the core workflow.'] },
+    { name: 'Smart Discovery Hub', angle: 'relevant discovery and matching', feature: ['Profiles or records with the signals that matter', 'Search and filters for relevant results', 'Ranked recommendations with transparent reasons', 'Saved items and follow-up actions'], challenge: ['Define a small set of trustworthy matching signals.', 'Avoid suggesting results without enough useful data.'], next: ['Start with searchable data and explain every recommendation.', 'Measure whether users act on the suggested results.'] },
+    { name: 'Guided Operations Workspace', angle: 'a repeatable day-to-day workflow', feature: ['Role-specific dashboard', 'Task or case workflow with clear status', 'Notifications for stalled or urgent work', 'Shared notes and progress history'], challenge: ['Prevent the workflow from becoming a generic dashboard.', 'Keep data entry lightweight for busy users.'], next: ['Prototype the end-to-end workflow with realistic scenarios.', 'Remove any step that does not help users finish the primary task.'] },
+    { name: 'Insight and Decision Assistant', angle: 'actionable insight from collected data', feature: ['Structured data capture around the objective', 'Trend or risk indicators', 'Actionable recommendations for the next decision', 'Exportable summaries for review'], challenge: ['Ensure early recommendations are easy to verify.', 'Do not collect sensitive or unnecessary data in the MVP.'], next: ['Start with a small, explainable scoring rule.', 'Compare recommended actions with feedback from domain users.'] },
+    { name: 'Feedback-Led Community Pilot', angle: 'community collaboration and continuous improvement', feature: ['Member onboarding and role selection', 'Contribution or request workflow', 'Feedback and rating loop', 'Pilot analytics for engagement and outcomes'], challenge: ['Recruit a focused early community instead of a broad audience.', 'Design moderation and feedback expectations from the start.'], next: ['Run a time-boxed pilot with one defined audience.', 'Use pilot feedback to choose only the next highest-value feature.'] }
+  ];
+  const suitabilitySignal = [...`${domain}|${objective}|${technologies.join(',')}|${requirements.teamSize}|${requirements.availableTime}|${requirements.budget}`].reduce((total, character) => total + character.charCodeAt(0), 0) % 8;
+  const baseScore = Math.min(95, 76 + Math.min(technologies.length, 5) * 3 + (requirements.experienceLevel === 'Advanced' ? 3 : requirements.experienceLevel === 'Intermediate' ? 2 : 0) + suitabilitySignal);
+  const budgetScore = keyword(requirements.budget, ['Free', 'Below']) ? 88 : 93;
+  const timeScore = compact ? 87 : 92;
+  const teamScore = requirements.teamSize === 'Individual' ? 86 : 92;
+  const ideas = variants.map((variant, index) => {
+    const score = Math.max(70, baseScore - index * 4);
+    const problem = `${domain} users need a better way to achieve: ${objective}. Existing approaches often make ${variant.angle} slow, unclear, or difficult to sustain.`;
+    return {
+      title: `${requirements.projectTitle} — ${variant.name}`,
+      description: `A ${requirements.projectType.toLowerCase()} centred on ${variant.angle}, tailored to your ${domain.toLowerCase()} objective.`,
+      problem,
+      solution: `Use ${firstTechnology} to build a ${variant.name.toLowerCase()} that turns the objective into ${variant.angle}. Deliver the listed features as a focused ${compact ? 'MVP' : 'first release'} and validate it with real ${domain.toLowerCase()} users.`,
+      targetUsers: [`Primary ${domain.toLowerCase()} users affected by the objective`, 'Students, early adopters, or small teams', 'Relevant coordinators or decision makers'],
+      domain,
+      technologyStack: technologies,
+      requiredSkills: skills.length ? skills : technologies,
+      difficulty: requirements.experienceLevel,
+      estimatedDuration: requirements.availableTime,
+      estimatedBudget: requirements.budget,
+      recommendedTeamSize: requirements.teamSize,
+      keyFeatures: variant.feature.map((item) => `${item} for ${variant.angle}`),
+      innovation: `Applies ${variant.angle} directly to the stated ${domain.toLowerCase()} objective instead of offering a generic tool.`,
+      industryRelevance: `Supports a practical ${domain.toLowerCase()} need while keeping the first release achievable for the selected constraints.`,
+      commercialPotential: index < 2 ? 'Can begin as a focused student or pilot product, then offer premium workflows or organization subscriptions.' : 'Can validate demand through a pilot before adding paid collaboration, reporting, or organization features.',
+      scalability: `Start with one audience and objective, then add integrations, richer ${variant.angle}, and multi-organization support after validation.`,
+      expectedOutcome: `A portfolio-ready ${variant.name.toLowerCase()} that demonstrates a measurable response to: ${objective}.`,
+      personalizedMatch: { overallScore: score, skillMatch: Math.max(70, score - 1), technologyMatch: Math.max(70, score + (technologies.length > 2 ? 2 : -1)), domainMatch: Math.max(70, score + 1 - index), timeCompatibility: Math.max(70, timeScore - index * 3), budgetCompatibility: Math.max(70, budgetScore - index * 2), teamCompatibility: Math.max(70, teamScore - index * 2) },
+      whyThisMatchesYou: [`Directly addresses your objective: ${objective}.`, `Uses your selected technologies: ${technologies.join(', ')}.`, `Fits a ${requirements.experienceLevel.toLowerCase()} ${requirements.teamSize.toLowerCase()} setup within ${requirements.availableTime}.`],
+      potentialChallenges: [...variant.challenge, compact ? 'The scope must remain narrow to fit the available time and budget.' : 'Prioritize the highest-risk assumption before building advanced features.'],
+      recommendedImprovements: [...variant.next, `Use feedback to refine the ${variant.angle} before extending the product.`]
+    };
+  });
+  return { userProfileSummary: { skillLevel: requirements.experienceLevel, mainSkills: skills, preferredTechnologies: technologies, domain, teamSize: requirements.teamSize, availableTime: requirements.availableTime, budget: requirements.budget }, ideas };
 }
