@@ -181,3 +181,93 @@ function generateIndependentPersonalizedIdeas({ profile, requirements }) {
   });
   return { userProfileSummary: { skillLevel: requirements.experienceLevel, mainSkills: skills, preferredTechnologies: technologies, domain, teamSize: requirements.teamSize, availableTime: requirements.availableTime, budget: requirements.budget }, ideas };
 }
+
+const feasibilityCategories = ['technicalFeasibility', 'skillFeasibility', 'timeFeasibility', 'financialFeasibility', 'dataFeasibility', 'resourceFeasibility', 'teamFeasibility', 'scalabilityFeasibility', 'commercialFeasibility'];
+const feasibilityTextFields = ['availableTime', 'budget', 'teamSize', 'estimatedDuration', 'expectedUsers', 'dataRequirements', 'dataAvailability', 'resources', 'marketNotes', 'complexity'];
+const text = (value, maximum = 500) => typeof value === 'string' ? value.trim().slice(0, maximum) : '';
+const includesAny = (value, terms) => terms.some((term) => value.toLowerCase().includes(term));
+const score = (value) => Math.max(0, Math.min(100, Math.round(value)));
+
+export const validateFeasibilityRequest = (body) => {
+  const errors = {};
+  if (!/^[a-f\d]{24}$/i.test(body.projectId || '')) errors.projectId = 'Choose one of your projects.';
+  feasibilityTextFields.forEach((field) => {
+    if (body[field] !== undefined && (typeof body[field] !== 'string' || body[field].length > 1000)) errors[field] = `${field} must be text no longer than 1,000 characters.`;
+  });
+  if (body.save !== undefined && typeof body.save !== 'boolean') errors.save = 'save must be a boolean.';
+  if (Object.keys(errors).length) throw new AppError('Validation failed.', 400, errors);
+  return { projectId: body.projectId, save: Boolean(body.save), ...Object.fromEntries(feasibilityTextFields.map((field) => [field, text(body[field], 1000)])) };
+};
+
+const classifyFeasibility = (value) => value >= 90 ? 'Highly Feasible' : value >= 75 ? 'Feasible' : value >= 60 ? 'Moderately Feasible' : value >= 40 ? 'Difficult' : 'Not Feasible';
+const category = (value, analysis, recommendations) => ({ score: score(value), analysis, recommendations });
+
+// This contextual prompt documents the same structured contract a hosted provider can use later.
+// The current MentorX AI service deliberately remains local and deterministic, matching project-idea generation.
+export const buildFeasibilityPrompt = ({ profile, project, requirements }) => `Assess feasibility as JSON only. Profile: ${JSON.stringify({ skills: profile.skills, experience: profile.experience, interests: profile.interests })}. Project: ${JSON.stringify({ title: project.title, description: project.description, techStack: project.techStack })}. Constraints: ${JSON.stringify(requirements)}. Return 0-100 scores for technical, skill, time, financial, data, resource, team, scalability, and commercial feasibility; risks; MVP; and a personalised final decision.`;
+
+const validateFeasibilityResponse = (analysis) => {
+  const validDecision = ['Proceed', 'Proceed with Modifications', 'Reduce Project Scope', 'Not Recommended'];
+  if (!analysis?.overallFeasibility || !Number.isInteger(analysis.overallFeasibility.score) || !classifyFeasibility(analysis.overallFeasibility.score)) throw new AppError('The AI service returned an invalid feasibility response.', 502);
+  if (!feasibilityCategories.every((key) => Number.isInteger(analysis[key]?.score) && analysis[key].score >= 0 && analysis[key].score <= 100 && Array.isArray(analysis[key].recommendations))) throw new AppError('The AI service returned incomplete category scores.', 502);
+  if (!validDecision.includes(analysis.finalRecommendation?.decision) || !Array.isArray(analysis.majorRisks) || !analysis.mvpRecommendation) throw new AppError('The AI service returned an invalid feasibility response.', 502);
+  return analysis;
+};
+
+export const generateFeasibilityAnalysis = async ({ profile, project, requirements }) => {
+  buildFeasibilityPrompt({ profile, project, requirements });
+  const projectText = `${project.title} ${project.description} ${(project.techStack || []).join(' ')}`.toLowerCase();
+  const profileSkills = (profile.skills || []).map((item) => item.toLowerCase());
+  const stack = project.techStack || [];
+  const matchedStack = stack.filter((item) => profileSkills.some((skill) => skill.includes(item.toLowerCase()) || item.toLowerCase().includes(skill)));
+  const advancedSignals = includesAny(projectText, ['ai', 'machine learning', 'payment', 'health', 'medical', 'finance', 'real-time', 'realtime', 'scale', 'marketplace']);
+  const complex = requirements.complexity === 'High' || includesAny(`${requirements.complexity} ${projectText}`, ['advanced', 'enterprise', 'real-time', 'realtime', 'machine learning', 'deep learning']);
+  const shortTimeline = includesAny(requirements.availableTime, ['week', '2 weeks', '1 month']);
+  const limitedBudget = includesAny(requirements.budget, ['free', '0', 'below']);
+  const solo = includesAny(requirements.teamSize, ['individual', 'solo', '1']);
+  const dataSensitive = includesAny(`${requirements.dataRequirements} ${projectText}`, ['personal', 'health', 'medical', 'financial', 'student data', 'sensitive']);
+  const dataAvailable = includesAny(requirements.dataAvailability, ['available', 'public', 'yes', 'existing']);
+  const resourceReady = includesAny(requirements.resources, ['cloud', 'api', 'laptop', 'available', 'yes']);
+  const estimatedUsersHigh = includesAny(requirements.expectedUsers, ['10000', '10,000', '100k', 'million', 'large']);
+  const skillGaps = stack.filter((item) => !matchedStack.includes(item)).slice(0, 6);
+  if (advancedSignals && !profileSkills.some((skill) => /ai|machine learning|cloud|devops|security/.test(skill))) skillGaps.push('Architecture, security, or deployment planning');
+  const uniqueGaps = [...new Set(skillGaps)].slice(0, 6);
+  const technical = 78 + Math.min(matchedStack.length, 4) * 4 - (complex ? 16 : 0) - (advancedSignals ? 6 : 0);
+  const skill = 74 + Math.min(profileSkills.length, 6) * 3 + Math.min(matchedStack.length, 3) * 4 - uniqueGaps.length * 5;
+  const time = 82 - (shortTimeline ? (complex ? 32 : 14) : 0) - (complex && !requirements.estimatedDuration ? 8 : 0);
+  const financial = 84 - (limitedBudget && advancedSignals ? 20 : 0) - (limitedBudget && requirements.resources && !resourceReady ? 10 : 0);
+  const data = 80 - (!requirements.dataRequirements ? 5 : 0) - (dataSensitive ? 14 : 0) + (dataAvailable ? 9 : 0);
+  const resource = 83 + (resourceReady ? 7 : 0) - (advancedSignals && !resourceReady ? 14 : 0);
+  const team = 82 - (solo && complex ? 24 : 0) - (solo && advancedSignals ? 10 : 0);
+  const scalability = 78 - (estimatedUsersHigh && !resourceReady ? 18 : 0) - (complex ? 6 : 0);
+  const commercial = 76 + (requirements.marketNotes ? 8 : 0) - (!requirements.marketNotes ? 5 : 0);
+  const categoryScores = [technical, skill, time, financial, data, resource, team, scalability, commercial].map(score);
+  const overall = score(categoryScores.reduce((sum, value) => sum + value, 0) / categoryScores.length);
+  const classification = classifyFeasibility(overall);
+  const scopeDown = overall < 75 || complex || (solo && advancedSignals) || (shortTimeline && complex);
+  const decision = overall >= 75 && !scopeDown ? 'Proceed' : overall >= 60 ? 'Proceed with Modifications' : overall >= 40 ? 'Reduce Project Scope' : 'Not Recommended';
+  const risks = [];
+  if (uniqueGaps.length) risks.push({ risk: `Skill coverage gaps: ${uniqueGaps.join(', ')}`, severity: uniqueGaps.length > 3 ? 'High' : 'Medium', impact: 'Unfamiliar work can delay delivery or reduce implementation quality.', mitigation: 'Learn or pair on the highest-priority gap before building dependent features.' });
+  if (shortTimeline && complex) risks.push({ risk: 'Timeline does not match the proposed complexity', severity: 'High', impact: 'The project may ship incomplete or without adequate testing.', mitigation: 'Time-box a single core user flow and postpone advanced integrations.' });
+  if (limitedBudget && advancedSignals) risks.push({ risk: 'Budget may not cover hosted APIs or production infrastructure', severity: 'Medium', impact: 'External services may become unavailable or costly during testing.', mitigation: 'Use free tiers, mock costly integrations, and define a monthly cost ceiling.' });
+  if (dataSensitive) risks.push({ risk: 'Sensitive or regulated data requirements', severity: 'High', impact: 'Poor data handling can create privacy and compliance problems.', mitigation: 'Minimise collected data, use consent, and begin with anonymised or public datasets.' });
+  if (!risks.length) risks.push({ risk: 'Scope growth during implementation', severity: 'Medium', impact: 'Extra features can distract from validating the core problem.', mitigation: 'Maintain a short MVP backlog and only add features after user feedback.' });
+  const analysis = {
+    overallFeasibility: { score: overall, classification, summary: `${project.title} is ${classification.toLowerCase()} for your ${profile.experience.toLowerCase()} profile. The estimate weighs your current skills, project stack, and the constraints you provided; it is an informed suitability estimate, not a mathematically exact prediction.` },
+    technicalFeasibility: category(technical, `${stack.length ? `The proposed stack (${stack.join(', ')})` : 'The project architecture'} is ${complex ? 'ambitious for the stated scope' : 'appropriate for a focused first release'}.`, [complex ? 'Define a small architecture and API boundary before implementation.' : 'Build and test the core workflow before optimising.', 'Document external API and deployment assumptions.']),
+    skillFeasibility: category(skill, uniqueGaps.length ? `Your profile supports ${matchedStack.join(', ') || 'the core stack'}, but the main gaps are ${uniqueGaps.join(', ')}.` : 'Your recorded skills cover the declared technology stack well.', uniqueGaps.length ? uniqueGaps.map((gap) => `Prioritise practical learning or mentorship for ${gap}.`) : ['Use your existing skills to deliver a small vertical slice first.']),
+    timeFeasibility: category(time, requirements.availableTime ? `Your available time (${requirements.availableTime}) ${shortTimeline && complex ? 'is tight for the requested complexity' : 'can support a focused milestone'}.` : 'No timeline was provided, so this score assumes a standard focused student project timeline.', [shortTimeline ? 'Plan weekly deliverables and protect time for testing.' : 'Set dated milestones for prototype, validation, and release.']),
+    financialFeasibility: category(financial, requirements.budget ? `The stated budget (${requirements.budget}) ${limitedBudget && advancedSignals ? 'may be constrained by advanced services' : 'is workable with careful service selection'}.` : 'No budget was provided; start with free tiers and verify production costs before launch.', ['List monthly hosting, API, storage, and software costs before committing.', 'Use free-tier services for the MVP where appropriate.']),
+    dataFeasibility: category(data, requirements.dataRequirements ? `${dataAvailable ? 'The stated data source appears available.' : 'Data availability and quality need validation.'}${dataSensitive ? ' Sensitive data requires privacy-by-design.' : ''}` : 'The project has no stated data plan; validate whether data is needed before building data-dependent features.', [dataSensitive ? 'Use anonymised data and obtain clear consent.' : 'Validate data access and quality with a small sample early.']),
+    resourceFeasibility: category(resource, resourceReady ? 'The stated resources provide a reasonable starting point for development.' : 'Infrastructure, API, and deployment resources should be confirmed before implementation.', ['Create a lightweight resource checklist for hosting, source control, testing, and required APIs.']),
+    teamFeasibility: category(team, solo && complex ? 'A solo team is likely to struggle with the requested breadth.' : `The ${requirements.teamSize || 'current'} team setup can support a focused scope if responsibilities are clear.`, [solo ? 'Keep ownership to one core workflow and seek review for specialised work.' : 'Assign clear ownership for product, development, testing, and deployment.']),
+    scalabilityFeasibility: category(scalability, estimatedUsersHigh && !resourceReady ? 'High expected usage needs an explicit performance and infrastructure plan.' : 'Scalability is manageable if the first release measures performance and avoids premature complexity.', ['Design stateless APIs and basic database indexes for the first release.', 'Measure usage before investing in advanced scaling.']),
+    commercialFeasibility: category(commercial, requirements.marketNotes ? `Your market notes are useful, but validate the target user problem with direct interviews.` : 'Commercial potential is plausible, but target users, alternatives, and willingness to adopt remain assumptions.', ['Interview 5–10 target users before expanding beyond the MVP.', 'Define one measurable user outcome and compare current alternatives.']),
+    skillGaps: uniqueGaps,
+    majorRisks: risks.slice(0, 4),
+    mvpRecommendation: { needed: scopeDown, reason: scopeDown ? 'The current constraints indicate that a smaller, validated first release will reduce delivery and learning risk.' : 'The proposed scope is suitable for an MVP, provided the team continues to validate assumptions.', mvpFeatures: ['One primary user role and onboarding flow', 'One core workflow that solves the stated problem', 'Basic saved progress or records', 'Feedback collection from early users'], futureFeatures: ['Advanced automation or AI capabilities', 'Broad integrations and multi-role workflows', 'Analytics, monetisation, and large-scale optimisation'] },
+    finalRecommendation: { decision, reason: decision === 'Proceed' ? 'Your profile and constraints support a focused build. Validate the core workflow with users as you go.' : decision === 'Proceed with Modifications' ? 'Proceed after addressing the highest-priority skill, scope, and constraint risks identified above.' : decision === 'Reduce Project Scope' ? 'Keep the core purpose but deliver only the smallest testable user journey before expanding.' : 'The current constraints create substantial delivery risk. Reframe the project around a significantly smaller, achievable outcome.' },
+    personalizedRecommendations: [`Lean on your ${profile.experience.toLowerCase()} experience and current skills: ${(profile.skills || []).slice(0, 5).join(', ') || 'build foundational web skills'}.`, ...(uniqueGaps.length ? [`Close the highest-impact gaps first: ${uniqueGaps.slice(0, 3).join(', ')}.`] : ['Your current stack alignment is a strength; focus on validation and maintainable delivery.']), 'Test the core user journey with real users before adding secondary features.']
+  };
+  return validateFeasibilityResponse(analysis);
+};

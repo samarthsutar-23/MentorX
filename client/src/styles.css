@@ -2113,3 +2113,47 @@ textarea:focus-visible {
   .recommendation-report { position: absolute; inset: 0; width: 100%; margin: 0; border: 0; box-shadow: none; }
   .no-print { display: none; }
 }
+
+/* =========================================================
+   FEASIBILITY ANALYSIS
+   ========================================================= */
+.feasibility-layout { display: grid; grid-template-columns: minmax(330px, .78fr) minmax(0, 1.55fr); gap: 1.35rem; }
+.feasibility-form { align-self: start; }
+.feasibility-form .mentor-step { border: 0; border-top: 1px solid var(--border); margin: 1.25rem 0 0; padding: 1rem 0 0; }
+.feasibility-form legend { color: var(--primary); font-size: .76rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.no-projects { padding: .8rem; border: 1px dashed var(--border); border-radius: 9px; color: var(--muted); }
+.feasibility-results { min-height: 680px; }
+.feasibility-report { color: var(--foreground); }
+.feasibility-result-header { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+.feasibility-result-header h2 { margin: .35rem 0; font: 800 1.7rem 'Plus Jakarta Sans', sans-serif; color: var(--card-foreground); }
+.feasibility-result-header p { max-width: 680px; color: var(--muted); font-size: .86rem; line-height: 1.6; }
+.feasibility-score { display: grid; place-items: center; width: 105px; height: 105px; flex: 0 0 auto; border-radius: 50%; background: color-mix(in srgb, var(--primary) 15%, var(--secondary)); border: 5px solid color-mix(in srgb, var(--primary) 50%, var(--border)); }
+.feasibility-score b { color: var(--primary); font: 800 2rem 'Plus Jakarta Sans', sans-serif; line-height: 1; }
+.feasibility-score span { color: var(--muted); font-size: .64rem; }
+.estimate-note { margin: 1rem 0; padding: .75rem .9rem; border-left: 3px solid var(--primary); border-radius: 0 8px 8px 0; background: var(--secondary); color: var(--muted); font-size: .76rem; line-height: 1.55; }
+.feasibility-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .55rem; margin: 1rem 0 1.5rem; }
+.feasibility-actions .text-button { border: 1px solid var(--border); }
+.feasibility-section-title { margin: 1.5rem 0 .8rem; color: var(--card-foreground); font: 800 1.05rem 'Plus Jakarta Sans', sans-serif; }
+.feasibility-category-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.feasibility-category { padding: .9rem; border: 1px solid var(--border); border-radius: 10px; background: color-mix(in srgb, var(--card) 88%, var(--secondary)); }
+.category-heading { display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
+.category-heading h4, .feasibility-detail-grid h3, .risk-list h4 { margin: 0; color: var(--card-foreground); font-size: .84rem; }
+.category-heading b { color: var(--primary); font-size: .82rem; }
+.score-bar { height: 5px; overflow: hidden; margin: .7rem 0; border-radius: 99px; background: var(--border); }
+.score-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--primary), #8d5ed6); }
+.feasibility-category p, .feasibility-category li, .feasibility-detail-grid p, .feasibility-detail-grid li, .risk-list p { color: var(--muted); font-size: .74rem; line-height: 1.5; }
+.feasibility-category p { min-height: 55px; margin: 0 0 .55rem; }
+.feasibility-category ul, .feasibility-detail-grid ul { margin: 0; padding-left: 1rem; }
+.feasibility-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin-top: 1.25rem; }
+.feasibility-detail-grid > article, .risk-list article { padding: 1rem; border: 1px solid var(--border); border-radius: 10px; background: color-mix(in srgb, var(--card) 88%, var(--secondary)); }
+.feasibility-detail-grid h4 { margin: .8rem 0 .3rem; color: var(--primary); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; }
+.final-decision { background: color-mix(in srgb, var(--primary) 10%, var(--card)) !important; }
+.final-decision > b { display: block; margin: .55rem 0; color: var(--primary); font: 800 1.05rem 'Plus Jakarta Sans', sans-serif; }
+.risk-list { display: grid; gap: .7rem; }
+.risk-list article > div { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+.risk-list p { margin: .55rem 0 0; }
+.risk-severity { padding: .2rem .45rem; border-radius: 99px; font-size: .64rem; font-weight: 800; }
+.risk-severity.low { background: #ddf7e8; color: #157347; }.risk-severity.medium { background: #fff2cc; color: #956d00; }.risk-severity.high { background: #fee2e2; color: #b42318; }.risk-severity.critical { background: #3b1111; color: #fff; }
+@media (max-width: 1050px) { .feasibility-layout { grid-template-columns: 1fr; }.feasibility-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .feasibility-result-header, .feasibility-actions { align-items: flex-start; flex-direction: column; }.feasibility-category-grid, .feasibility-detail-grid { grid-template-columns: 1fr; }.feasibility-score { width: 85px; height: 85px; }.feasibility-category p { min-height: auto; } }
+@media print { body * { visibility: hidden; }.feasibility-report, .feasibility-report * { visibility: visible; }.feasibility-report { position: absolute; inset: 0; width: 100%; background: #fff; color: #111; }.feasibility-report p, .feasibility-report li { color: #333; }.no-print { display: none !important; } }
