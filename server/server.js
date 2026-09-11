@@ -1,5 +1,5 @@
 import 'dotenv/config'; import express from 'express'; import cors from 'cors'; import cookieParser from 'cookie-parser';
-import { connectDatabase } from './config/db.js'; import authRoutes from './routes/authRoutes.js'; import projectRoutes from './routes/projectRoutes.js'; import aiRoutes from './routes/aiRoutes.js'; import { errorHandler, notFound } from './middleware/errorMiddleware.js';
+import { connectDatabase } from './config/db.js'; import authRoutes from './routes/authRoutes.js'; import projectRoutes from './routes/projectRoutes.js'; import aiRoutes from './routes/aiRoutes.js'; import feasibilityRoutes from './routes/feasibilityRoutes.js'; import { errorHandler, notFound } from './middleware/errorMiddleware.js';
 if (!process.env.MONGODB_URI || !process.env.JWT_SECRET) throw new Error('MONGODB_URI and JWT_SECRET must be configured in .env.');
 const app = express();
 const configuredClient = process.env.CLIENT_URL || 'http://localhost:5173';
@@ -12,5 +12,5 @@ app.use(cors({
   credentials: true
 }));
 app.use(express.json({ limit: '100kb' })); app.use(cookieParser());
-app.get('/api/health', (req, res) => res.json({ success: true, message: 'API is healthy.' })); app.use('/api/auth', authRoutes); app.use('/api/projects', projectRoutes); app.use('/api/ai', aiRoutes); app.use(notFound); app.use(errorHandler);
+app.get('/api/health', (req, res) => res.json({ success: true, message: 'API is healthy.' })); app.use('/api/auth', authRoutes); app.use('/api/projects', projectRoutes); app.use('/api/ai', aiRoutes); app.use('/api/feasibility-analyses', feasibilityRoutes); app.use(notFound); app.use(errorHandler);
 connectDatabase().then(() => app.listen(process.env.PORT || 5000, () => console.log(`Server listening on port ${process.env.PORT || 5000}`))).catch((error) => { console.error('Database connection failed:', error.message); process.exit(1); });
