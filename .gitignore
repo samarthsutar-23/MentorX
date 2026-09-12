@@ -6,7 +6,7 @@ node_modules/
 .env.local
 .env.*.local
 client/.env.example
-server/.env.example
+!server/.env.example
 
 # Build files
 dist/
