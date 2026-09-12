@@ -11,7 +11,7 @@ export const generateProjectIdeas = async (req, res, next) => {
 
 export const saveProjectIdea = async (req, res, next) => {
   try {
-    const allowed = ['title','description','problem','solution','targetUsers','domain','technologyStack','requiredSkills','difficulty','estimatedDuration','estimatedBudget','recommendedTeamSize','keyFeatures','innovation','industryRelevance','commercialPotential','scalability','expectedOutcome','personalizedMatch','whyThisMatchesYou','potentialChallenges','recommendedImprovements'];
+    const allowed = ['title','description','problem','solution','targetUsers','domain','technologyStack','requiredSkills','difficulty','estimatedDuration','estimatedBudget','recommendedTeamSize','keyFeatures','innovation','industryRelevance','commercialPotential','scalability','expectedOutcome','personalizedMatch','whyThisMatchesYou','potentialChallenges','recommendedImprovements','evaluation'];
     const idea = Object.fromEntries(Object.entries(req.body).filter(([key]) => allowed.includes(key)));
     if (!idea.title || !idea.description || !idea.personalizedMatch) return res.status(400).json({ success: false, message: 'A complete generated idea is required.' });
     const savedIdea = await ProjectIdea.create({ ...idea, userId: req.user._id });

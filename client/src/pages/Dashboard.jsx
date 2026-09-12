@@ -5,7 +5,6 @@ import { THEME_OPTIONS, useTheme } from '../context/ThemeContext';
 import api from '../services/api';
 import Alert from '../components/Alert';
 import SectionIcon from '../components/SectionIcon';
-import RecommendationReport from '../components/RecommendationReport';
 
 const menu = [
   ['home', 'Home'],
@@ -35,7 +34,6 @@ export default function Dashboard() {
   const [projects, setProjects] = useState([]);
   const [discoverProjects, setDiscoverProjects] = useState([]);
   const [savedIdeas, setSavedIdeas] = useState([]);
-  const [selectedSavedIdea, setSelectedSavedIdea] = useState(null);
   const [projectForm, setProjectForm] = useState(emptyProject);
   const [showProjectForm, setShowProjectForm] = useState(false);
   const [error, setError] = useState('');
@@ -468,14 +466,14 @@ export default function Dashboard() {
         <button className="primary-action" onClick={() => navigate('/project-mentor/idea-generator')}>Open AI Mentor</button>
       </div>
       <div className="project-list">
-        {selectedSavedIdea ? <RecommendationReport idea={selectedSavedIdea} onClose={() => setSelectedSavedIdea(null)} /> : savedIdeas.length ? savedIdeas.map((idea) => (
+        {savedIdeas.length ? savedIdeas.map((idea) => (
           <article className="project-card saved-idea-card" key={idea._id}>
             <span className="project-status in-progress">{idea.personalizedMatch?.overallScore || 0}% match</span>
             <h3>{idea.title}</h3>
             <p>{idea.description}</p>
             <p className="saved-idea-meta">{idea.difficulty} · {idea.estimatedDuration} · {idea.estimatedBudget}</p>
             <div className="chips">{idea.technologyStack?.slice(0, 4).map((tech) => <span key={tech}>{tech}</span>)}</div>
-            <button className="text-button saved-report-button" onClick={() => setSelectedSavedIdea(idea)}>Open full report</button>
+            <button className="text-button saved-report-button" onClick={() => navigate(`/project-mentor/report/${idea._id}`)}>Open report</button>
           </article>
         )) : (
           <div className="empty-projects panel">
