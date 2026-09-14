@@ -34,3 +34,29 @@ export const validateProfileUpdate = (body) => {
   ['linkedinUrl', 'googleScholarUrl', 'profilePicture'].forEach((key) => { if (update[key] && !url.test(update[key])) throw new AppError(`${key} must begin with https://.`, 400); });
   return update;
 };
+
+const problemStatementFields = {
+  projectTitle: { label: 'Project title', max: 150, required: true },
+  projectDescription: { label: 'Project description', max: 2000, required: true },
+  domain: { label: 'Domain / industry', max: 100, required: true },
+  targetUsers: { label: 'Target users', max: 500, required: true },
+  existingProblem: { label: 'Existing problem', max: 2500, required: true },
+  currentSolution: { label: 'Current solution', max: 2000, required: false },
+  proposedSolution: { label: 'Proposed solution', max: 2500, required: true },
+  projectObjective: { label: 'Project objective', max: 1500, required: true },
+  additionalRequirements: { label: 'Additional requirements', max: 1500, required: false },
+};
+
+export const validateProblemStatementRequest = (body = {}) => {
+  const errors = {};
+  const values = {};
+  for (const [key, rules] of Object.entries(problemStatementFields)) {
+    const value = typeof body[key] === 'string' ? body[key].trim() : '';
+    if (rules.required && !value) errors[key] = `${rules.label} is required.`;
+    else if (value.length > rules.max) errors[key] = `${rules.label} must be no more than ${rules.max.toLocaleString()} characters.`;
+    values[key] = value;
+  }
+  if (body.projectIdeaId !== undefined && body.projectIdeaId !== null && typeof body.projectIdeaId !== 'string') errors.projectIdeaId = 'Project idea ID is invalid.';
+  if (Object.keys(errors).length) throw new AppError('Validation failed.', 400, errors);
+  return { ...values, projectIdeaId: body.projectIdeaId?.trim() || null };
+};
