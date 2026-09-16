@@ -13,6 +13,7 @@ import {
   FileText,
   Share2,
   Bookmark,
+  BookOpen,
 } from "lucide-react";
 
 const icons = {
@@ -30,6 +31,7 @@ const icons = {
   details: FileText,
   shared: Share2,
   bookmark: Bookmark,
+  research: BookOpen,
 };
 
 const iconColors = {
@@ -47,6 +49,7 @@ const iconColors = {
   details: "#0ea5e9",
   shared: "#14b8a6",
   bookmark: "#8b5cf6",
+  research: "#0ea5e9",
 };
 
 /* Filled folder */

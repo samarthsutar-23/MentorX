@@ -2118,3 +2118,421 @@ textarea:focus-visible {
 
 /* AI Problem Statement Generator */
 .problem-page{min-height:100vh;padding:clamp(1rem,3vw,2.5rem) max(1rem,calc((100vw - 1400px)/2));background:var(--background);color:var(--foreground)}.problem-hero{display:flex;justify-content:space-between;gap:2rem;align-items:flex-start;max-width:1180px;margin:0 auto 1.5rem}.problem-hero h1{max-width:760px;margin:.25rem 0 .6rem;color:var(--card-foreground);font:800 clamp(2rem,4vw,3.25rem)/1.08 'Plus Jakarta Sans',sans-serif;letter-spacing:-.045em}.problem-hero>div>p:last-child{max-width:690px;margin:0;color:var(--muted);line-height:1.65}.problem-link{align-self:center;padding:.6rem .8rem;border:1px solid var(--border);border-radius:8px;color:var(--secondary-foreground);background:var(--secondary);text-decoration:none;font-size:.84rem;white-space:nowrap}.problem-layout{display:grid;grid-template-columns:minmax(340px,.88fr) minmax(0,1.12fr);gap:1.25rem;max-width:1180px;margin:0 auto;align-items:start}.problem-form,.problem-results{border:1px solid var(--border);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}.problem-form{padding:clamp(1.1rem,2.5vw,1.75rem);display:grid;gap:1.5rem}.problem-form section+section{padding-top:1.5rem;border-top:1px solid var(--border)}.problem-form h2,.problem-results h2{color:var(--card-foreground)}.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:1rem 0;padding:.3rem;border-radius:10px;background:var(--secondary)}.mode-switch button,.problem-actions button{padding:.62rem .75rem;border:1px solid transparent;border-radius:8px;color:var(--secondary-foreground);background:transparent;font:inherit;cursor:pointer}.mode-switch button.selected{color:var(--card-foreground);background:var(--card);border-color:var(--border);box-shadow:0 1px 2px rgb(0 0 0 / 8%)}.problem-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem;margin-top:1rem}.problem-field{display:grid;gap:.42rem;color:var(--card-foreground);font-size:.84rem;font-weight:650}.problem-field.full{grid-column:1/-1}.problem-field span,.problem-field small{color:var(--muted);font-size:.74rem;font-weight:500}.problem-field small{font-weight:400;text-align:right}.problem-field small a{color:var(--primary)}.problem-field input,.problem-field select,.problem-field textarea{box-sizing:border-box;width:100%;padding:.72rem .78rem;border:1px solid var(--input-border);border-radius:8px;outline:none;color:var(--foreground);background:var(--input);font:inherit;font-weight:400;line-height:1.45}.problem-field textarea{min-height:104px;resize:vertical}.problem-field input:focus,.problem-field select:focus,.problem-field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%,transparent)}.problem-form .generate-button{margin:0}.problem-results{min-height:470px;overflow:hidden}.problem-empty{min-height:470px;display:grid;place-content:center;max-width:430px;margin:auto;padding:2rem;text-align:center}.problem-empty>div:not(.pulse-orb){display:grid;width:48px;height:48px;place-items:center;margin:0 auto .9rem;border-radius:50%;color:var(--primary);background:var(--secondary);font-size:1.3rem}.problem-empty h2{margin:0 0 .5rem;font-size:1.2rem}.problem-empty p{margin:0;color:var(--muted);line-height:1.6;font-size:.88rem}.problem-document{padding:clamp(1.1rem,2.5vw,1.75rem)}.problem-document-header{display:flex;justify-content:space-between;gap:1.25rem;padding-bottom:1.2rem;border-bottom:1px solid var(--border)}.problem-document-header h2{margin:.25rem 0 .45rem;font:750 clamp(1.35rem,2vw,1.8rem)/1.2 'Plus Jakarta Sans',sans-serif}.problem-document-header p:last-child{margin:0;color:var(--muted);font-size:.84rem;line-height:1.5}.problem-actions{display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:flex-end;gap:.45rem}.problem-actions button{border-color:var(--border);background:var(--secondary);font-size:.8rem}.problem-actions .primary-action{color:var(--primary-foreground);background:var(--primary);border-color:var(--primary)}.problem-sections{display:grid;gap:.8rem;margin-top:1.2rem}.problem-section{padding:1rem;border:1px solid var(--border);border-radius:10px;background:color-mix(in srgb,var(--card) 85%,var(--secondary))}.problem-section h3{margin:0 0 .5rem;color:var(--card-foreground);font-size:.92rem}.problem-section p,.problem-section ul{margin:0;color:var(--muted);font-size:.87rem;line-height:1.65;white-space:pre-wrap}.problem-section ul{padding-left:1.15rem}.problem-section li+li{margin-top:.32rem}@media(max-width:900px){.problem-layout{grid-template-columns:1fr}.problem-results,.problem-empty{min-height:360px}}@media(max-width:620px){.problem-page{padding:1rem}.problem-hero,.problem-document-header{display:grid;gap:1rem}.mentor-header-tools{width:100%;justify-content:space-between}.problem-fields{grid-template-columns:1fr}.problem-field.full{grid-column:auto}.problem-actions{justify-content:flex-start}.problem-actions button{flex:1 1 80px}.mode-switch{grid-template-columns:1fr}.problem-form,.problem-document{padding:1rem}}
+/* ---------------------------------------------------------------------------
+   researchPapers.css
+
+   Scoped to the Research Paper module. Imported directly by
+   pages/ResearchPapers.jsx, so the shared client/src/styles.css does not need
+   to be edited at merge time.
+
+   Every colour comes from the existing MentorX CSS variables, so light, dark
+   and system themes all work without extra rules.
+   --------------------------------------------------------------------------- */
+
+.research-page .mentor-form,
+.research-page .results-pane {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--card-foreground);
+}
+
+.research-page label {
+  display: block;
+  color: var(--card-foreground);
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin: 1rem 0;
+}
+.research-page label > span {
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: 0.35rem;
+}
+.research-page input,
+.research-page select,
+.research-page textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.42rem;
+  border: 1px solid var(--input-border);
+  background: var(--input);
+  color: var(--foreground);
+  border-radius: 8px;
+  padding: 0.7rem 0.8rem;
+  outline: 0;
+  font: inherit;
+}
+.research-page textarea { resize: vertical; min-height: 72px; }
+.research-page input:focus,
+.research-page select:focus,
+.research-page textarea:focus {
+  border-color: var(--input-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--input-focus) 20%, transparent);
+}
+.research-page input[type="range"] { padding: 0; }
+
+.research-page label.has-error input,
+.research-page label.has-error select,
+.research-page label.has-error textarea { border-color: var(--error); }
+.research-page .field-error {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--error);
+  font-size: 0.72rem;
+  font-style: normal;
+  font-weight: 500;
+}
+
+.research-checkbox {
+  display: flex !important;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500 !important;
+}
+.research-checkbox input { width: auto !important; margin: 0 !important; }
+
+/* --- Tabs and mode toggle ------------------------------------------------- */
+
+.research-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.2rem; }
+.research-tabs button {
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.research-tabs button.active {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+
+.research-source-toggle { display: flex; gap: 0.5rem; margin-bottom: 0.8rem; }
+.research-source-toggle button {
+  flex: 1;
+  padding: 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.research-source-toggle button.selected {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+
+/* --- Concept transparency panel ------------------------------------------ */
+
+.research-concepts {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.7rem 0.9rem;
+  margin-bottom: 1rem;
+  background: var(--panel-hover);
+}
+.research-concepts summary {
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--card-foreground);
+}
+.research-concepts summary small {
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: 0.4rem;
+}
+.research-concepts .chips { margin-top: 0.6rem; }
+
+/* --- Paper cards --------------------------------------------------------- */
+
+.paper-cards { display: grid; gap: 0.9rem; }
+
+.paper-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  background: var(--panel-hover);
+}
+.paper-card.selected {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary) inset;
+}
+.paper-card-top { display: grid; grid-template-columns: 60px 1fr; gap: 0.9rem; }
+.paper-card-headings { min-width: 0; }
+.paper-card h3 {
+  margin: 0 0 0.3rem;
+  font: 700 1rem 'Plus Jakarta Sans', sans-serif;
+  color: var(--card-foreground);
+  overflow-wrap: anywhere;
+}
+
+.paper-score {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+.paper-score strong { font-size: 0.86rem; font-weight: 800; }
+.paper-score small { display: block; font-size: 0.48rem; font-weight: 500; color: var(--muted); }
+
+.paper-meta { color: var(--muted); font-size: 0.75rem; margin: 0; overflow-wrap: anywhere; }
+
+.paper-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.45rem; }
+.paper-tags .tag {
+  font-size: 0.64rem;
+  font-weight: 600;
+  padding: 0.18rem 0.45rem;
+  border-radius: 999px;
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  text-transform: lowercase;
+}
+.paper-tags .tag-open { background: var(--success-bg, var(--secondary)); color: var(--success, var(--secondary-foreground)); }
+.paper-tags .tag-muted { color: var(--muted); }
+
+.paper-abstract { color: var(--muted); font-size: 0.8rem; line-height: 1.5; margin: 0.7rem 0; }
+.paper-abstract-missing { font-style: italic; }
+
+.paper-why {
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--card-foreground);
+  background: var(--secondary);
+  border-radius: 8px;
+  padding: 0.6rem 0.7rem;
+  margin: 0.6rem 0;
+}
+
+.paper-card-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; align-items: center; }
+.paper-card-actions button,
+.paper-card-actions .paper-link-button,
+.paper-card-actions .paper-select {
+  padding: 0.45rem 0.65rem;
+  border-radius: 6px;
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-size: 0.72rem;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  text-decoration: none;
+  line-height: 1.2;
+}
+.paper-card-actions button.primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+.paper-card-actions button.danger {
+  background: var(--error-bg);
+  color: var(--error);
+  border-color: var(--error);
+}
+.paper-card-actions button:disabled { opacity: 0.55; cursor: default; }
+
+.paper-select { display: flex; align-items: center; gap: 0.4rem; font-size: 0.72rem; }
+.paper-select input { width: auto !important; margin: 0 !important; }
+
+/* --- Selection / analysis bar ------------------------------------------- */
+
+.research-analysis-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  background: var(--secondary);
+}
+.research-analysis-bar span { font-size: 0.76rem; color: var(--secondary-foreground); font-weight: 700; }
+.research-analysis-bar button {
+  padding: 0.5rem 0.75rem;
+  border-radius: 7px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.74rem;
+  border: 0;
+  cursor: pointer;
+}
+.research-analysis-bar button.text-button { background: transparent; color: var(--muted); }
+.research-analysis-bar button:disabled { opacity: 0.5; cursor: default; }
+
+.empty-actions { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; margin-top: 0.8rem; }
+.empty-actions button {
+  padding: 0.55rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+.empty-actions button.text-button { background: transparent; color: var(--muted); }
+
+/* --- Modals ------------------------------------------------------------- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 12, 20, 0.55);
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  z-index: 50;
+}
+.paper-detail-modal,
+.analysis-modal {
+  background: var(--card);
+  color: var(--card-foreground);
+  border-radius: 16px;
+  padding: 1.6rem;
+  max-width: 780px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+}
+.analysis-modal-wide { max-width: 1100px; }
+
+.paper-detail-modal header,
+.analysis-modal header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.paper-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 0;
+  margin-bottom: 1rem;
+}
+.paper-detail-grid span { display: block; font-size: 0.76rem; color: var(--muted); overflow-wrap: anywhere; }
+.paper-detail-grid b { display: block; color: var(--card-foreground); font-size: 0.8rem; margin-bottom: 0.2rem; }
+
+.paper-detail-actions { display: flex; gap: 0.6rem; margin-top: 1.2rem; flex-wrap: wrap; }
+.paper-detail-actions a,
+.paper-detail-actions button {
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+/* --- Analysis output ---------------------------------------------------- */
+
+.analysis-fields { margin: 0.6rem 0 0; display: grid; gap: 0.4rem; }
+.analysis-fields dt { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+.analysis-fields dd { margin: 0 0 0.5rem; font-size: 0.82rem; line-height: 1.5; color: var(--card-foreground); }
+
+.analysis-warning {
+  font-size: 0.76rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  background: var(--error-bg);
+  color: var(--error);
+  margin: 0.5rem 0;
+}
+
+.lit-review-list { display: grid; gap: 1rem; }
+
+.compare-table-wrap { overflow-x: auto; }
+.compare-table { width: 100%; border-collapse: collapse; font-size: 0.74rem; min-width: 900px; }
+.compare-table th,
+.compare-table td {
+  border: 1px solid var(--border);
+  padding: 0.6rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+  color: var(--card-foreground);
+}
+.compare-table th { background: var(--secondary); color: var(--secondary-foreground); position: sticky; top: 0; }
+.compare-table .compare-title-cell { font-weight: 600; min-width: 180px; }
+
+/* --- Responsive --------------------------------------------------------- */
+
+@media (max-width: 620px) {
+  .paper-card-top { grid-template-columns: 1fr; }
+  .paper-detail-grid { grid-template-columns: 1fr 1fr; }
+  .paper-detail-modal,
+  .analysis-modal { padding: 1.1rem; border-radius: 12px; }
+  .modal-backdrop { padding: 0.75rem; }
+}
+
+/* --- Score breakdown (paper detail modal) -------------------------------- */
+
+.score-breakdown { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .35rem; }
+.score-breakdown li {
+  display: grid;
+  grid-template-columns: 9rem 1fr 2.2rem;
+  align-items: center;
+  gap: .6rem;
+  font-size: .76rem;
+  color: var(--card-foreground);
+}
+.score-breakdown li > span:first-child { color: var(--muted); }
+.score-breakdown li > b { text-align: right; font-variant-numeric: tabular-nums; }
+.score-bar { display: block; height: 6px; border-radius: 999px; background: var(--secondary); overflow: hidden; }
+.score-bar > i { display: block; height: 100%; background: var(--primary); border-radius: 999px; }
+.score-breakdown .score-total {
+  border-top: 1px solid var(--border);
+  margin-top: .3rem;
+  padding-top: .4rem;
+  font-weight: 700;
+}
+.score-breakdown .score-total > span:first-child { color: var(--card-foreground); }
+
+/* --- Provider availability notice ---------------------------------------- */
+
+.provider-notice {
+  font-size: .76rem;
+  color: var(--muted);
+  background: var(--secondary);
+  border-radius: 8px;
+  padding: .55rem .7rem;
+  margin: 0 0 1rem;
+}
+
+@media (max-width: 620px) {
+  .score-breakdown li { grid-template-columns: 7rem 1fr 2rem; font-size: .72rem; }
+}
+
+.paper-modal-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+/* Browser printing keeps the full report in normal document flow, rather than
+   printing the modal's scrollable viewport. Long content can span pages. */
+@media print {
+  body * { visibility: hidden; }
+  .research-print-backdrop,
+  .research-print-backdrop .research-print-report,
+  .research-print-backdrop .research-print-report * { visibility: visible; }
+  .research-print-backdrop { position: static; display: block; padding: 0; background: none; }
+  .research-print-report { position: static; width: auto; max-width: none; max-height: none; overflow: visible; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; color: #111; background: #fff; }
+  .research-print-report .no-print { display: none !important; }
+  .research-print-report .report-section,
+  .research-print-report .paper-detail-grid { break-inside: avoid-page; }
+  .research-print-report .compare-table-wrap { overflow: visible; }
+  .research-print-report .compare-table { min-width: 0; font-size: 9pt; }
+  .research-print-report .compare-table th,
+  .research-print-report .compare-table td { overflow-wrap: anywhere; }
+}

@@ -12,6 +12,7 @@ const menu = [
   ['bookmark', 'Saved ideas'],
   ['teams', 'Discover teams'],
   ['sparkles', 'AI Project Mentor'],
+  ['research', 'Research Papers'],
   ['details', 'Problem statements'],
   ['messages', 'Messages'],
 ];
@@ -816,6 +817,10 @@ export default function Dashboard() {
                 }
                 if (item === 'Problem statements') {
                   navigate('/project-mentor/problem-statement');
+                  return;
+                }
+                if (item === 'Research Papers') {
+                  navigate('/project-mentor/research-papers');
                   return;
                 }
                 setActive(item);
