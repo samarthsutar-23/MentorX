@@ -291,7 +291,7 @@ export default function ResearchPapers() {
         <div>
           <p className="eyebrow">RESEARCH PAPER RECOMMENDATIONS</p>
           <h1>Find papers that match your project.</h1>
-          <p>Real papers retrieved from OpenAlex, Semantic Scholar, arXiv, Crossref and PubMed, then ranked against your project. No paper is ever generated.</p>
+          <p>Real papers retrieved from OpenAlex, Semantic Scholar, arXiv, Crossref and PubMed.</p>
         </div>
         <div className="mentor-header-tools">
           <select className="mentor-theme-select" value={theme} onChange={(event) => setTheme(event.target.value)} aria-label="Choose appearance theme">
@@ -418,7 +418,7 @@ export default function ResearchPapers() {
               <div className="empty-mentor">
                 <div>✦</div>
                 <h2>Your recommended papers will appear here</h2>
-                <p>Pick or describe a project, set your filters, then search.</p>
+                <p style={{ textAlign: "center", margin: "0 auto" }}>Pick or describe a project, set your filters, then search.</p>
               </div>
             ) : !result.papers.length ? (
               <div className="empty-mentor">

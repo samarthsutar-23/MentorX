@@ -1,5 +1,5 @@
 import AppError from '../utils/AppError.js';
-import { geminiModel, getGeminiClient } from './geminiClient.js';
+import { generateGeminiText } from './geminiClient.js';
 
 // responseJsonSchema supports a defined Gemini subset; enforce non-empty strings after generation instead of using unsupported minLength.
 const text = { type: 'string' };
@@ -47,14 +47,10 @@ const validateResult = (result) => {
   }
   return result;
 };
-const safeProviderError = (error) => { const status = error?.status || error?.response?.status; if (process.env.NODE_ENV !== 'production') { console.error('Gemini configuration:', { apiKeyConfigured: Boolean(process.env.GEMINI_API_KEY), model: geminiModel() }); console.error('Gemini provider error:', { name: error?.name, message: error?.message, status, code: error?.code, details: error?.details || error?.errorDetails || error?.response?.data }); } if (status === 401 || status === 403) return new AppError('The AI service credentials are invalid or unavailable. Ask an administrator to check the server configuration.', 503); if (status === 429) return new AppError('The AI service is busy or rate-limited. Please try again shortly.', 429); if (status === 408 || error?.name === 'AbortError') return new AppError('The AI service took too long to respond. Please try again.', 504); return new AppError('The AI service could not generate ideas right now. Please try again in a moment.', 502); };
-
 export const generateProjectIdeasWithGemini = async ({ profile, requirements }) => {
   const context = { projectTitle: requirements.projectTitle || 'Not provided', domain: requirements.domain, preferredTechnologies: requirements.preferredTechnologies, technicalSkills: requirements.technicalSkills, profileSkills: profile?.skills || [], experienceLevel: requirements.experienceLevel, age: requirements.age, teamSize: requirements.teamSize, projectDuration: requirements.availableTime, budget: requirements.budget, projectType: requirements.projectType, objective: requirements.objective, previousExperience: requirements.previousExperience, additionalRequirements: requirements.additionalRequirements };
-  try {
-    const response = await getGeminiClient().models.generateContent({ model: geminiModel(), contents: `Student context (use only this data):\n${JSON.stringify(context)}\n\nReturn exactly five project ideas now.`, config: { systemInstruction, responseMimeType: 'application/json', responseJsonSchema: portableResponseSchema, temperature: 0.8 } });
-    let result; try { result = JSON.parse(response.text); } catch { throw new AppError('The AI service returned invalid JSON. Please try again.', 502); }
-    validateResult(result);
-    return { userProfileSummary: { skillLevel: requirements.experienceLevel, mainSkills: [...new Set([...(profile?.skills || []), ...requirements.technicalSkills])], preferredTechnologies: requirements.preferredTechnologies, domain: requirements.domain, teamSize: requirements.teamSize, availableTime: requirements.availableTime, budget: requirements.budget }, ideas: result.ideas };
-  } catch (error) { if (error instanceof AppError) throw error; throw safeProviderError(error); }
+  const responseText = await generateGeminiText(`Student context (use only this data):\n${JSON.stringify(context)}\n\nReturn exactly five project ideas now.`, { systemInstruction, responseMimeType: 'application/json', responseJsonSchema: portableResponseSchema, temperature: 0.8 });
+  let result; try { result = JSON.parse(responseText); } catch { throw new AppError('The AI service returned invalid JSON. Please try again.', 502); }
+  validateResult(result);
+  return { userProfileSummary: { skillLevel: requirements.experienceLevel, mainSkills: [...new Set([...(profile?.skills || []), ...requirements.technicalSkills])], preferredTechnologies: requirements.preferredTechnologies, domain: requirements.domain, teamSize: requirements.teamSize, availableTime: requirements.availableTime, budget: requirements.budget }, ideas: result.ideas };
 };

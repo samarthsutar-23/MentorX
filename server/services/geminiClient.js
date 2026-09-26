@@ -1,28 +1,108 @@
 import { GoogleGenAI } from '@google/genai';
 import AppError from '../utils/AppError.js';
 
-let client;
-export const getGeminiClient = () => {
-  if (!process.env.GEMINI_API_KEY) throw new AppError('AI service is not configured. Ask an administrator to set GEMINI_API_KEY on the server.', 503);
-  if (!client) client = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-  return client;
-};
-export const geminiModel = () => process.env.GEMINI_MODEL || 'gemini-3.6-flash';
+const DEFAULT_MODEL = 'gemini-3.8-flash';
+const DEFAULT_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
+const DEFAULT_MAX_ATTEMPTS = 4;
+const DEFAULT_RETRY_BASE_DELAY_MS = 500;
+const DEFAULT_TIMEOUT_MS = 25000;
+const clients = new Map();
 
-// Shared generation entry point keeps every Gemini-backed feature on the
-// existing client, API-key handling, and configured model.
+const positiveInteger = (value, fallback, maximum) => {
+  const parsed = Number.parseInt(value, 10);
+  return Number.isInteger(parsed) && parsed > 0 ? Math.min(parsed, maximum) : fallback;
+};
+
+export const getGeminiApiKeys = (env = process.env) => {
+  const numberedKeys = Object.entries(env)
+    .filter(([name, value]) => /^GEMINI_API_KEY_\d+$/.test(name) && value?.trim())
+    .sort(([left], [right]) => Number(left.slice('GEMINI_API_KEY_'.length)) - Number(right.slice('GEMINI_API_KEY_'.length)))
+    .map(([, value]) => value.trim());
+  const primaryKey = env.GEMINI_API_KEY?.trim();
+  return [...new Set([primaryKey, ...numberedKeys].filter(Boolean))];
+};
+
+export const geminiModel = () => process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
+export const geminiFallbackModel = () => process.env.GEMINI_FALLBACK_MODEL?.trim() || DEFAULT_FALLBACK_MODEL;
+export const getGeminiModels = () => [...new Set([geminiModel(), geminiFallbackModel()].filter(Boolean))];
+
+const getRequestSettings = () => ({
+  maxAttempts: positiveInteger(process.env.GEMINI_MAX_ATTEMPTS, DEFAULT_MAX_ATTEMPTS, 6),
+  retryBaseDelayMs: positiveInteger(process.env.GEMINI_RETRY_BASE_DELAY_MS, DEFAULT_RETRY_BASE_DELAY_MS, 5000),
+  timeoutMs: positiveInteger(process.env.GEMINI_REQUEST_TIMEOUT_MS, DEFAULT_TIMEOUT_MS, 60000),
+});
+
+const getStatus = (error) => {
+  const directStatus = error?.status || error?.response?.status;
+  if (Number.isInteger(directStatus)) return directStatus;
+  const match = String(error?.message || '').match(/(?:"code"\s*:\s*|HTTP\s+)(\d{3})/i);
+  return match ? Number(match[1]) : undefined;
+};
+
+const isTemporaryNetworkError = (error) => ['AbortError', 'TimeoutError'].includes(error?.name)
+  || ['ECONNRESET', 'ECONNREFUSED', 'ENETUNREACH', 'ENOTFOUND', 'ETIMEDOUT', 'EAI_AGAIN'].includes(error?.code)
+  || /network error|fetch failed|socket hang up|timed? out/i.test(String(error?.message || ''));
+
+export const isTransientGeminiError = (error) => [408, 429, 500, 502, 503, 504].includes(getStatus(error)) || isTemporaryNetworkError(error);
+
+const toProviderAppError = (error) => {
+  const status = getStatus(error);
+  if (status === 401 || status === 403) return new AppError('AI service authentication failed. Please check the Gemini API configuration.', 503);
+  if (status === 400) return new AppError('The AI provider rejected this request. Please review the supplied project details and try again.', 400);
+  if (status === 404) return new AppError('The configured Gemini model is unavailable. Please check the Gemini API configuration.', 503);
+  if (status === 408 || ['AbortError', 'TimeoutError'].includes(error?.name)) return new AppError('The AI provider timed out. Please try again in a moment.', 504);
+  if (isTransientGeminiError(error)) return new AppError('The AI provider is temporarily unavailable. Please try again in a moment.', 503);
+  return new AppError('The AI service could not complete the request right now. Please try again in a moment.', 502);
+};
+
+const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+const getGeminiClientForKey = (apiKey) => {
+  if (!clients.has(apiKey)) clients.set(apiKey, new GoogleGenAI({ apiKey }));
+  return clients.get(apiKey);
+};
+
+export const getGeminiClient = () => {
+  const [apiKey] = getGeminiApiKeys();
+  if (!apiKey) throw new AppError('AI service is not configured. Ask an administrator to set GEMINI_API_KEY on the server.', 503);
+  return getGeminiClientForKey(apiKey);
+};
+
+export const logGeminiConfiguration = () => {
+  const keys = getGeminiApiKeys();
+  console.info('Gemini configuration:', { apiKeyConfigured: keys.length > 0, model: geminiModel(), fallbackModel: geminiFallbackModel(), keyCount: keys.length });
+};
+
+export const generateGeminiContent = async ({ contents, config = {} }) => {
+  const keys = getGeminiApiKeys();
+  if (!keys.length) throw new AppError('AI service is not configured. Ask an administrator to set GEMINI_API_KEY on the server.', 503);
+  const models = getGeminiModels();
+  const candidates = models.flatMap((model) => keys.map((apiKey, keyIndex) => ({ model, apiKey, keyIndex })));
+  const { maxAttempts, retryBaseDelayMs, timeoutMs } = getRequestSettings();
+  let lastError;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    const candidate = candidates[attempt % candidates.length];
+    if (attempt > 0) await wait(retryBaseDelayMs * (2 ** (attempt - 1)));
+    try {
+      return await getGeminiClientForKey(candidate.apiKey).models.generateContent({
+        model: candidate.model,
+        contents,
+        config: { ...config, abortSignal: AbortSignal.timeout(timeoutMs) },
+      });
+    } catch (error) {
+      lastError = error;
+      const status = getStatus(error);
+      console.warn('Gemini provider request failed:', { status, code: error?.code, model: candidate.model, attempt: attempt + 1, keyIndex: candidate.keyIndex, willRetry: isTransientGeminiError(error) && attempt + 1 < maxAttempts });
+      if (!isTransientGeminiError(error)) throw toProviderAppError(error);
+    }
+  }
+  throw toProviderAppError(lastError);
+};
+
 export const generateGeminiText = async (prompt, options = {}) => {
   const { systemInstruction, responseMimeType, responseJsonSchema, temperature } = options;
-  const config = {
-    ...(systemInstruction && { systemInstruction }),
-    ...(responseMimeType && { responseMimeType }),
-    ...(responseJsonSchema && { responseJsonSchema }),
-    ...(typeof temperature === 'number' && { temperature })
-  };
-  const response = await getGeminiClient().models.generateContent({
-    model: geminiModel(),
-    contents: prompt,
-    ...(Object.keys(config).length && { config })
-  });
+  const config = { ...(systemInstruction && { systemInstruction }), ...(responseMimeType && { responseMimeType }), ...(responseJsonSchema && { responseJsonSchema }), ...(typeof temperature === 'number' && { temperature }) };
+  const response = await generateGeminiContent({ contents: prompt, config });
   return response.text;
 };
