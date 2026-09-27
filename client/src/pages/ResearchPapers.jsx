@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import Alert from '../components/Alert';
 import PaperCard from '../components/PaperCard';
@@ -41,6 +42,7 @@ const toList = (value) => value.split(',').map((item) => item.trim()).filter(Boo
 const paperKey = (paper) => paper.doi || paper.externalId || paper.paperUrl || paper.title;
 
 export default function ResearchPapers() {
+  const navigate = useNavigate();
   const { theme, setTheme } = useTheme();
 
   const [tab, setTab] = useState('search');
@@ -289,6 +291,7 @@ export default function ResearchPapers() {
     <main className="mentor-page research-page">
       <header className="mentor-hero">
         <div>
+          <button type="button" className="mentor-back" onClick={() => navigate(-1)}>← Back</button>
           <p className="eyebrow">RESEARCH PAPER RECOMMENDATIONS</p>
           <h1>Find papers that match your project.</h1>
           <p>Real papers retrieved from OpenAlex, Semantic Scholar, arXiv, Crossref and PubMed.</p>

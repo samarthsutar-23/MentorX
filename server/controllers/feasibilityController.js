@@ -1,24 +1,32 @@
 import mongoose from 'mongoose';
-import Project from '../models/Project.js';
+import ProjectIdea from '../models/ProjectIdea.js';
 import FeasibilityAnalysis from '../models/FeasibilityAnalysis.js';
 import AppError from '../utils/AppError.js';
 import { generateFeasibilityWithGemini, validateFeasibilityInput } from '../services/feasibilityService.js';
 
 const buildProjectSnapshot = async (input, userId) => {
-  if (input.projectId) {
-    if (!mongoose.isValidObjectId(input.projectId)) throw new AppError('The selected project ID is invalid.', 400);
-    const project = await Project.findOne({ _id: input.projectId, owner: userId });
-    if (!project) throw new AppError('The selected project was not found.', 404);
-    return { projectId: project._id, snapshot: { source: 'saved-project', title: project.title, description: project.description, techStack: project.techStack || [], domain: '', projectType: '', objective: '', requiredSkills: [], keyFeatures: [], constraints: input.constraints } };
+  if (input.savedIdeaId) {
+    if (!mongoose.isValidObjectId(input.savedIdeaId)) throw new AppError('The selected saved idea ID is invalid.', 400);
+    const idea = await ProjectIdea.findOne({ _id: input.savedIdeaId, userId });
+    if (!idea) throw new AppError('The selected saved idea was not found.', 404);
+    return {
+      savedIdeaId: idea._id,
+      snapshot: {
+        source: 'saved-idea', title: idea.title, description: idea.description,
+        techStack: idea.technologyStack || [], domain: idea.domain || '', projectType: '',
+        objective: idea.expectedOutcome || '', requiredSkills: idea.requiredSkills || [],
+        keyFeatures: idea.keyFeatures || [], constraints: input.constraints
+      }
+    };
   }
-  return { projectId: null, snapshot: { source: 'manual', ...input.manualProject, constraints: input.constraints } };
+  return { savedIdeaId: null, snapshot: { source: 'manual', ...input.manualProject, constraints: input.constraints } };
 };
 
 const produceAnalysis = async (req) => {
   const input = validateFeasibilityInput(req.body);
-  const { projectId, snapshot } = await buildProjectSnapshot(input, req.user._id);
+  const { savedIdeaId, snapshot } = await buildProjectSnapshot(input, req.user._id);
   const analysis = await generateFeasibilityWithGemini({ profile: req.user.toSafeObject(), projectSnapshot: snapshot });
-  return { projectId, snapshot, analysis };
+  return { savedIdeaId, snapshot, analysis };
 };
 
 export const analyzeFeasibility = async (req, res, next) => {
@@ -27,8 +35,8 @@ export const analyzeFeasibility = async (req, res, next) => {
 
 export const saveFeasibilityAnalysis = async (req, res, next) => {
   try {
-    const { projectId, snapshot, analysis } = await produceAnalysis(req);
-    const savedAnalysis = await FeasibilityAnalysis.create({ userId: req.user._id, projectId, projectSnapshot: snapshot, ...analysis });
+    const { savedIdeaId, snapshot, analysis } = await produceAnalysis(req);
+    const savedAnalysis = await FeasibilityAnalysis.create({ userId: req.user._id, savedIdeaId, projectSnapshot: snapshot, ...analysis });
     res.status(201).json({ success: true, message: 'Feasibility analysis saved.', analysis: savedAnalysis });
   } catch (error) { next(error); }
 };

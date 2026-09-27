@@ -2566,3 +2566,4 @@ textarea:focus-visible {
   .research-print-report .compare-table th,
   .research-print-report .compare-table td { overflow-wrap: anywhere; }
 }
+.mentor-back{display:inline-flex;align-items:center;min-height:34px;margin:0 0 .65rem;padding:.4rem .65rem;border:1px solid var(--border);border-radius:7px;background:var(--secondary);color:var(--secondary-foreground);font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}.mentor-back:hover{filter:brightness(1.06)}

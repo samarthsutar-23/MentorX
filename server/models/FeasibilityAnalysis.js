@@ -16,8 +16,9 @@ const riskSchema = new mongoose.Schema({
 const feasibilityAnalysisSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
   projectId: { type: mongoose.Schema.Types.ObjectId, ref: 'Project', default: null, index: true },
+  savedIdeaId: { type: mongoose.Schema.Types.ObjectId, ref: 'ProjectIdea', default: null, index: true },
   projectSnapshot: {
-    source: { type: String, required: true, enum: ['saved-project', 'manual'] },
+    source: { type: String, required: true, enum: ['saved-project', 'saved-idea', 'manual'] },
     title: { type: String, required: true, maxlength: 160 },
     description: { type: String, required: true, maxlength: 2000 },
     techStack: { type: [String], default: [] },

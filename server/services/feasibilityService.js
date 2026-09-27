@@ -38,10 +38,10 @@ const classificationFor = (value) => value >= 90 ? 'Highly Feasible' : value >= 
 
 export const validateFeasibilityInput = (body = {}) => {
   const errors = {};
-  const projectId = typeof body.projectId === 'string' ? body.projectId.trim() : '';
+  const savedIdeaId = typeof body.savedIdeaId === 'string' ? body.savedIdeaId.trim() : '';
   const manual = body.manualProject && typeof body.manualProject === 'object' && !Array.isArray(body.manualProject) ? body.manualProject : null;
-  if (projectId && manual) errors.project = 'Select a saved project or enter a manual project, not both.';
-  if (!projectId && !manual) errors.project = 'Select a saved project or provide manual project details.';
+  if (savedIdeaId && manual) errors.project = 'Select a saved idea or enter a manual project, not both.';
+  if (!savedIdeaId && !manual) errors.project = 'Select a saved idea or provide manual project details.';
   const readList = (value, field) => {
     if (value !== undefined && !Array.isArray(value)) errors[field] = `${field} must be a list.`;
     return cleanList(value, 20, 120);
@@ -58,7 +58,7 @@ export const validateFeasibilityInput = (body = {}) => {
   const constraints = {};
   for (const field of ['availableTime', 'budget', 'teamSize', 'teamRoles', 'expectedUsers', 'dataRequirements', 'dataAvailability', 'resources', 'complexity', 'marketContext', 'deadline']) constraints[field] = cleanString(constraintsInput[field], 1000);
   if (Object.keys(errors).length) throw new AppError('Validation failed.', 400, errors);
-  return { projectId, manualProject, constraints };
+  return { savedIdeaId, manualProject, constraints };
 };
 
 const validateResponse = (result) => {
