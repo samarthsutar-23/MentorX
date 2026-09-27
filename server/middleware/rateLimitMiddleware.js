@@ -7,6 +7,6 @@ export const aiRateLimit = (req, res, next) => {
   const record = requests.get(key) || { startedAt: now, count: 0 };
   if (now - record.startedAt > windowMs) { record.startedAt = now; record.count = 0; }
   record.count += 1; requests.set(key, record);
-  if (record.count > max) return next(new AppError('Too many idea-generation requests. Please try again in 15 minutes.', 429));
+  if (record.count > max) return next(new AppError('Too many AI requests. Please try again in 15 minutes.', 429));
   next();
 };
