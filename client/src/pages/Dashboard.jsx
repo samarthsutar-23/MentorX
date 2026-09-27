@@ -12,6 +12,7 @@ const menu = [
   ['bookmark', 'Saved ideas'],
   ['teams', 'Discover teams'],
   ['sparkles', 'AI Project Mentor'],
+  ['details', 'Feasibility analysis'],
   ['research', 'Research Papers'],
   ['details', 'Problem statements'],
   ['messages', 'Messages'],
@@ -813,6 +814,10 @@ export default function Dashboard() {
               onClick={() => {
                 if (item === 'AI Project Mentor') {
                   navigate('/project-mentor/idea-generator');
+                  return;
+                }
+                if (item === 'Feasibility analysis') {
+                  navigate('/project-mentor/feasibility');
                   return;
                 }
                 if (item === 'Problem statements') {
