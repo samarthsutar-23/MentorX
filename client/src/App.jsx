@@ -1,0 +1,34 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import AppLayout from './components/AppLayout';
+import ProtectedRoute from './components/ProtectedRoute';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import Dashboard from './pages/Dashboard';
+import Terms from './pages/Terms';
+import IdeaGenerator from './pages/IdeaGenerator';
+import ProblemStatementGenerator from './pages/ProblemStatementGenerator';
+import ResearchPapers from './pages/ResearchPapers';
+import FeasibilityAnalysis from './pages/FeasibilityAnalysis';
+import FeasibilityReportPage from './pages/FeasibilityReportPage';
+
+// AppLayout renders the shared navigation bar, so it appears on every page.
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<AppLayout />}>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/project-mentor/idea-generator" element={<IdeaGenerator />} />
+          <Route path="/project-mentor/problem-statement" element={<ProblemStatementGenerator />} />
+          <Route path="/project-mentor/feasibility" element={<FeasibilityAnalysis />} />
+          <Route path="/project-mentor/feasibility/report/:id" element={<FeasibilityReportPage />} />
+          <Route path="/project-mentor/research-papers" element={<ResearchPapers />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      </Route>
+    </Routes>
+  );
+}

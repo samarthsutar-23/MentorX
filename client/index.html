@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="theme-color" content="#f5f4f0"/>
+     <link rel="icon" type="image/svg+xml" href="logo.jpeg" />
+    <title> MentorX.com</title>
+  
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('projectpulse-theme') || 'system';
+          var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var resolved = saved === 'dark' || (saved === 'system' && dark) ? 'dark' : 'light';
+          document.documentElement.dataset.theme = resolved;
+          document.documentElement.style.colorScheme = resolved;
+        } catch (_) {
+          document.documentElement.dataset.theme =
+            window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"><div class="boot-loader" role="status" aria-label="Loading"><span></span></div></div>
+    <style>
+      .boot-loader{position:fixed;inset:0;display:grid;place-items:center;background:#0f172a}
+      .boot-loader span{width:52px;height:52px;border-radius:50%;border:5px solid rgba(255,255,255,.18);border-top-color:#38bdf8;animation:boot-spin .8s linear infinite}
+      @keyframes boot-spin{to{transform:rotate(360deg)}}
+    </style>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
