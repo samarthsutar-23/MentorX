@@ -1,9 +1,11 @@
+import { Spinner } from './Loader';
+
 const categoryLabels = { technicalFeasibility: 'Technical feasibility', skillFeasibility: 'Skill feasibility', timeFeasibility: 'Time feasibility', financialFeasibility: 'Financial feasibility', dataFeasibility: 'Data feasibility', resourceFeasibility: 'Resource feasibility', teamFeasibility: 'Team feasibility', scalabilityFeasibility: 'Scalability feasibility', commercialFeasibility: 'Industry / commercial feasibility' };
 
 export default function FeasibilityReport({ analysis, onSave, saving }) {
   if (!analysis) return null;
   return <article className="feasibility-report" aria-labelledby="feasibility-title">
-    <div className="report-actions no-print"><button type="button" className="text-button" onClick={() => window.print()}>Print / save PDF</button>{onSave && <button type="button" className="primary-action" disabled={saving} onClick={onSave}>{saving ? 'Saving…' : 'Save analysis'}</button>}</div>
+    <div className="report-actions no-print"><button type="button" className="text-button" onClick={() => window.print()}>Print / save PDF</button>{onSave && <button type="button" className="primary-action" disabled={saving} aria-busy={saving} onClick={onSave}>{saving ? <><Spinner /> Saving…</> : 'Save analysis'}</button>}</div>
     <header className="feasibility-header"><div><p className="eyebrow">AI PROJECT FEASIBILITY ANALYSIS</p><h2 id="feasibility-title">{analysis.overallFeasibility.classification}</h2><p>{analysis.overallFeasibility.summary}</p></div><div className="feasibility-score"><b>{analysis.overallFeasibility.score}</b><span>/ 100</span></div></header>
     <p className="feasibility-note">This is an AI-informed suitability estimate based on the details supplied. It is not a mathematically exact prediction or a guarantee of project outcomes.</p>
     <section><h3>Feasibility dimensions</h3><div className="feasibility-category-grid">{Object.entries(categoryLabels).map(([key, label]) => { const item = analysis[key]; return <article className="feasibility-category" key={key}><div><h4>{label}</h4><b>{item.score}%</b></div><span className="feasibility-meter"><i style={{ width: `${item.score}%` }} /></span><p>{item.explanation}</p><ul>{item.recommendations.map((recommendation, index) => <li key={index}>{recommendation}</li>)}</ul></article>; })}</div></section>

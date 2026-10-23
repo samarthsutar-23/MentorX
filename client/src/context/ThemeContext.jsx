@@ -1,11 +1,11 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 
 const STORAGE_KEY = 'mentox-theme';
 
 export const THEME_OPTIONS = [
   { value: 'light', label: 'Light', icon: '☀️' },
   { value: 'dark', label: 'Dark', icon: '🌙' },
-  { value: 'system', label: 'System', icon: '⚙️' },
+  { value: 'system', label: 'System', icon: '◐' },
 ];
 
 function getStoredTheme() {
@@ -29,7 +29,7 @@ export function ThemeProvider({ children }) {
     getStoredTheme() === 'system' ? getSystemTheme() : getStoredTheme()
   ));
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const nextTheme = theme === 'system' ? getSystemTheme() : theme;
     setResolvedTheme(nextTheme);
     document.documentElement.dataset.theme = nextTheme;

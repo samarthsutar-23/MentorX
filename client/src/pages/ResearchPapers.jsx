@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import api from '../services/api';
 import Alert from '../components/Alert';
+import Loader, { Spinner } from '../components/Loader';
 import PaperCard from '../components/PaperCard';
 import PaperDetailModal from '../components/PaperDetailModal';
 import AnalysisModal from '../components/AnalysisModal';
-import { THEME_OPTIONS, useTheme } from '../context/ThemeContext';
 
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -42,8 +41,7 @@ const toList = (value) => value.split(',').map((item) => item.trim()).filter(Boo
 const paperKey = (paper) => paper.doi || paper.externalId || paper.paperUrl || paper.title;
 
 export default function ResearchPapers() {
-  const navigate = useNavigate();
-  const { theme, setTheme } = useTheme();
+  const resultsRef = useRef(null);
 
   const [tab, setTab] = useState('search');
   const [mode, setMode] = useState('saved-project');
@@ -56,6 +54,7 @@ export default function ResearchPapers() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [searchError, setSearchError] = useState('');
   const [success, setSuccess] = useState('');
   const [result, setResult] = useState(null);
 
@@ -68,6 +67,7 @@ export default function ResearchPapers() {
   const [analysisData, setAnalysisData] = useState(null);
   const [analysisLoading, setAnalysisLoading] = useState(false);
   const [analysisError, setAnalysisError] = useState('');
+  const scrollToResults = () => window.requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
 
   useEffect(() => {
     let active = true;
@@ -161,17 +161,19 @@ export default function ResearchPapers() {
    * yet and leaving the user to press Search again.
    */
   const runSearch = async (candidate) => {
-    setError(''); setSuccess(''); setSelection([]);
+    if (loading) return;
     if (!validate(candidate)) return;
 
-    setLoading(true); setResult(null);
+    setError(''); setSearchError(''); setSuccess(''); setSelection([]); setLoading(true); setResult(null); scrollToResults();
     try {
       const { data } = await api.post('/research-papers/recommend', buildBody(candidate));
       setResult(data);
+      scrollToResults();
     } catch (err) {
       const response = err.response?.data;
       if (response?.errors) setFieldErrors(response.errors);
-      setError(response?.message || 'Could not search for papers right now. Please try again.');
+      setSearchError(response?.message || 'Could not search for papers right now. Please try again.');
+      scrollToResults();
     } finally {
       setLoading(false);
     }
@@ -288,18 +290,12 @@ export default function ResearchPapers() {
   );
 
   return (
-    <main className="mentor-page research-page">
+    <main className="mentor-page research-page page-main" data-page-layout="research-papers">
       <header className="mentor-hero">
         <div>
-          <button type="button" className="mentor-back" onClick={() => navigate(-1)}>← Back</button>
           <p className="eyebrow">RESEARCH PAPER RECOMMENDATIONS</p>
           <h1>Find papers that match your project.</h1>
           <p>Real papers retrieved from OpenAlex, Semantic Scholar, arXiv, Crossref and PubMed.</p>
-        </div>
-        <div className="mentor-header-tools">
-          <select className="mentor-theme-select" value={theme} onChange={(event) => setTheme(event.target.value)} aria-label="Choose appearance theme">
-            {THEME_OPTIONS.map((option) => <option value={option.value} key={option.value}>{option.icon} {option.label}</option>)}
-          </select>
         </div>
       </header>
 
@@ -313,115 +309,34 @@ export default function ResearchPapers() {
       </div>
 
       {tab === 'search' ? (
-        <section className="mentor-grid">
-          <form className="mentor-form" onSubmit={submitSearch} noValidate>
-            <div className="form-heading">
-              <h2>Your project</h2>
-              <p>Use a saved project or describe one here. Both work independently.</p>
-            </div>
-
-            <div className="research-source-toggle">
-              <button type="button" className={mode === 'saved-project' ? 'selected' : ''} onClick={() => setMode('saved-project')}>Saved project</button>
-              <button type="button" className={mode === 'manual' ? 'selected' : ''} onClick={() => setMode('manual')}>Enter manually</button>
-            </div>
-
-            {mode === 'saved-project' ? (
-              <label className={fieldErrors.selectedProjectId ? 'has-error' : ''}>
-                Saved projects
-                <select value={selectedProjectId} onChange={(event) => { setSelectedProjectId(event.target.value); setFieldErrors((prev) => ({ ...prev, selectedProjectId: '' })); }}>
-                  <option value="">{projectsLoading ? 'Loading your projects…' : 'Choose a saved project…'}</option>
-                  {savedProjects.map((idea) => <option key={idea._id} value={idea._id}>{idea.title}</option>)}
-                </select>
-                {fieldErrors.selectedProjectId && <em className="field-error">{fieldErrors.selectedProjectId}</em>}
-                {!projectsLoading && !savedProjects.length && (
-                  <span>No saved projects yet. Switch to manual entry, or save an idea from the AI Project Mentor first.</span>
-                )}
-              </label>
-            ) : (
-              <>
-                {field('projectTitle', 'Project title', { placeholder: 'AI-Based Labour Job Matching Platform' })}
-                {field('projectDescription', 'Project description', { rows: 3, placeholder: 'What the project does and who it serves.' })}
-                {field('problemStatement', 'Problem statement', { rows: 3, placeholder: 'Labourers struggle to find work matching their skills and availability.' })}
-                <div className="form-pair">
-                  {field('domain', 'Domain', { placeholder: 'Employment / Recommendation Systems' })}
-                  {field('researchArea', 'Research area', { placeholder: 'Skill-based job matching' })}
-                </div>
-                {field('projectObjectives', 'Objectives', { rows: 2, placeholder: 'Match workers to jobs using skills, location and availability.' })}
-                {field('targetUsers', 'Target users', { hint: 'Comma-separated', placeholder: 'Daily wage workers, small contractors' })}
-                {field('technologyStack', 'Technology stack', { hint: 'Comma-separated', placeholder: 'Python, Machine Learning, Node.js' })}
-                {field('requiredSkills', 'Required skills', { hint: 'Comma-separated', placeholder: 'Machine Learning, Data Analysis' })}
-                {field('keyFeatures', 'Key features', { hint: 'Comma-separated', placeholder: 'Skill matching, availability calendar' })}
-                {field('keywords', 'Research keywords', { hint: 'Comma-separated', placeholder: 'job recommendation, skill matching' })}
-                {field('additionalRequirements', 'Additional research requirements', { hint: 'Optional', rows: 2 })}
-              </>
-            )}
-
-            <div className="form-heading"><h2>Filters</h2></div>
-            <div className="form-pair">
-              <label>Publication year
-                <select value={filters.yearOption} onChange={(event) => updateFilter('yearOption', event.target.value)}>
-                  {YEAR_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-                </select>
-              </label>
-              <label>Research type
-                <select value={filters.researchType} onChange={(event) => updateFilter('researchType', event.target.value)}>
-                  {RESEARCH_TYPES.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-                </select>
-              </label>
-            </div>
-
-            {filters.yearOption === 'custom' && (
-              <div className="form-pair">
-                <label className={fieldErrors.yearFrom ? 'has-error' : ''}>From year
-                  <input type="number" min="1900" max={CURRENT_YEAR + 1} value={filters.yearFrom} onChange={(event) => updateFilter('yearFrom', event.target.value)} placeholder="2018" />
-                  {fieldErrors.yearFrom && <em className="field-error">{fieldErrors.yearFrom}</em>}
-                </label>
-                <label className={fieldErrors.yearTo ? 'has-error' : ''}>To year
-                  <input type="number" min="1900" max={CURRENT_YEAR + 1} value={filters.yearTo} onChange={(event) => updateFilter('yearTo', event.target.value)} placeholder={String(CURRENT_YEAR)} />
-                  {fieldErrors.yearTo && <em className="field-error">{fieldErrors.yearTo}</em>}
-                </label>
+        <section className="research-flow">
+          <form className="mentor-form research-form" onSubmit={submitSearch} noValidate>
+            <fieldset className="research-editable-controls" disabled={loading}>
+              <div className="research-form-columns">
+                <section className="research-project-section">
+                  <div className="form-heading"><h2>Your project</h2><p>Use a saved project or describe one here. Both work independently.</p></div>
+                  <div className="research-source-toggle" role="group" aria-label="Project source"><button type="button" className={mode === 'saved-project' ? 'selected' : ''} onClick={() => setMode('saved-project')}>Saved project</button><button type="button" className={mode === 'manual' ? 'selected' : ''} onClick={() => setMode('manual')}>Enter manually</button></div>
+                  {mode === 'saved-project' ? <label className={fieldErrors.selectedProjectId ? 'has-error' : ''}>Saved projects<select value={selectedProjectId} onChange={(event) => { setSelectedProjectId(event.target.value); setFieldErrors((prev) => ({ ...prev, selectedProjectId: '' })); }}><option value="">{projectsLoading ? 'Loading your projects…' : 'Choose a saved project…'}</option>{savedProjects.map((idea) => <option key={idea._id} value={idea._id}>{idea.title}</option>)}</select>{fieldErrors.selectedProjectId && <em className="field-error">{fieldErrors.selectedProjectId}</em>}{!projectsLoading && !savedProjects.length && <span className="label-note">No saved projects yet. Switch to manual entry, or save an idea from the AI Project Mentor first.</span>}</label> : <div className="research-manual-fields">{field('projectTitle', 'Project title', { placeholder: 'AI-Based Labour Job Matching Platform' })}{field('projectDescription', 'Project description', { rows: 3, placeholder: 'What the project does and who it serves.' })}{field('problemStatement', 'Problem statement', { rows: 3, placeholder: 'Labourers struggle to find work matching their skills and availability.' })}{field('domain', 'Domain', { placeholder: 'Employment / Recommendation Systems' })}{field('researchArea', 'Research area', { placeholder: 'Skill-based job matching' })}{field('projectObjectives', 'Objectives', { rows: 2, placeholder: 'Match workers to jobs using skills, location and availability.' })}{field('targetUsers', 'Target users', { hint: 'Comma-separated', placeholder: 'Daily wage workers, small contractors' })}{field('technologyStack', 'Technology stack', { hint: 'Comma-separated', placeholder: 'Python, Machine Learning, Node.js' })}{field('requiredSkills', 'Required skills', { hint: 'Comma-separated', placeholder: 'Machine Learning, Data Analysis' })}{field('keyFeatures', 'Key features', { hint: 'Comma-separated', placeholder: 'Skill matching, availability calendar' })}{field('keywords', 'Research keywords', { hint: 'Comma-separated', placeholder: 'job recommendation, skill matching' })}{field('additionalRequirements', 'Additional research requirements', { hint: 'Optional', rows: 2 })}</div>}
+                </section>
+                <section className="research-filter-section">
+                  <div className="form-heading"><h2>Filters</h2><p>Refine the range, source type, and relevance threshold for this search.</p></div>
+                  <div className="research-filter-fields"><label>Publication year<select value={filters.yearOption} onChange={(event) => updateFilter('yearOption', event.target.value)}>{YEAR_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label><label>Research type<select value={filters.researchType} onChange={(event) => updateFilter('researchType', event.target.value)}>{RESEARCH_TYPES.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>{filters.yearOption === 'custom' && <><label className={fieldErrors.yearFrom ? 'has-error' : ''}>From year<input type="number" min="1900" max={CURRENT_YEAR + 1} value={filters.yearFrom} onChange={(event) => updateFilter('yearFrom', event.target.value)} placeholder="2018" />{fieldErrors.yearFrom && <em className="field-error">{fieldErrors.yearFrom}</em>}</label><label className={fieldErrors.yearTo ? 'has-error' : ''}>To year<input type="number" min="1900" max={CURRENT_YEAR + 1} value={filters.yearTo} onChange={(event) => updateFilter('yearTo', event.target.value)} placeholder={String(CURRENT_YEAR)} />{fieldErrors.yearTo && <em className="field-error">{fieldErrors.yearTo}</em>}</label></>}<label>Domain filter <span className="label-hint">Optional override</span><input value={filters.domainFilter} onChange={(event) => updateFilter('domainFilter', event.target.value)} placeholder="Narrow the search domain" /></label><label>Number of papers<select value={filters.limit} onChange={(event) => updateFilter('limit', Number(event.target.value))}>{LIMITS.map((option) => <option key={option} value={option}>{option}</option>)}</select></label><label className="field-wide">Minimum relevance: {filters.minRelevanceScore}%<span className="label-note">Relative estimate — 0 shows everything ranked</span><input type="range" min="0" max="60" step="10" value={filters.minRelevanceScore} onChange={(event) => updateFilter('minRelevanceScore', event.target.value)} /></label><label className="research-checkbox"><input type="checkbox" checked={filters.openAccessOnly} onChange={(event) => updateFilter('openAccessOnly', event.target.checked)} />Open access only <span className="label-hint">Papers with unknown status are still shown</span></label></div>
+                </section>
               </div>
-            )}
-
-            <div className="form-pair">
-              <label>Domain filter<span>Optional override</span>
-                <input value={filters.domainFilter} onChange={(event) => updateFilter('domainFilter', event.target.value)} placeholder="Narrow the search domain" />
-              </label>
-              <label>Number of papers
-                <select value={filters.limit} onChange={(event) => updateFilter('limit', Number(event.target.value))}>
-                  {LIMITS.map((option) => <option key={option} value={option}>{option}</option>)}
-                </select>
-              </label>
-            </div>
-
-            {/* Capped at 60 deliberately: scores are a relative estimate and
-                strong matches commonly land in the 30-60 band, so a 90% floor
-                would silently return nothing. */}
-            <label>Minimum relevance: {filters.minRelevanceScore}%
-              <span>Relative estimate — 0 shows everything ranked</span>
-              <input type="range" min="0" max="60" step="10" value={filters.minRelevanceScore} onChange={(event) => updateFilter('minRelevanceScore', event.target.value)} />
-            </label>
-            <label className="research-checkbox">
-              <input type="checkbox" checked={filters.openAccessOnly} onChange={(event) => updateFilter('openAccessOnly', event.target.checked)} />
-              Open access only
-              <span>Papers with unknown status are still shown</span>
-            </label>
-
-            <button className="generate-button" disabled={loading}>{loading ? 'Searching…' : 'Search papers'}</button>
+            </fieldset>
+            <button className="generate-button" disabled={loading} aria-busy={loading}>{loading ? <><Spinner /> Searching…</> : 'Search papers'}</button>
           </form>
 
-          <section className="results-pane">
+          <section className="results-pane research-results" ref={resultsRef} aria-live="polite">
             {loading ? (
-              <div className="loading-ideas">
-                <div className="pulse-orb">✦</div>
-                <h2>Finding research papers related to your project…</h2>
-                <p>Extracting research concepts, querying academic sources, then ranking by relevance.</p>
-              </div>
+              <Loader title="Finding research papers" text="Extracting research concepts, querying academic sources, then ranking by relevance." steps={['Extracting research concepts…', 'Searching OpenAlex, Semantic Scholar and arXiv…', 'Checking Crossref and PubMed…', 'Ranking papers by relevance…']} />
+            ) : searchError ? (
+              <div className="result-feedback"><Alert error={searchError} /><button type="button" className="text-button" onClick={() => runSearch(filters)}>Try again</button></div>
             ) : !result ? (
               <div className="empty-mentor">
                 <div>✦</div>
                 <h2>Your recommended papers will appear here</h2>
-                <p style={{ textAlign: "center", margin: "0 auto" }}>Pick or describe a project, set your filters, then search.</p>
+                <p>Pick or describe a project, set your filters, then search.</p>
               </div>
             ) : !result.papers.length ? (
               <div className="empty-mentor">
@@ -488,9 +403,11 @@ export default function ResearchPapers() {
           </section>
         </section>
       ) : (
-        <section className="results-pane saved-papers-pane">
+        <section className="results-pane research-results saved-papers-pane" aria-live="polite">
           {savedLoading ? (
-            <p className="paper-meta">Loading your saved papers…</p>
+            <Loader compact title="Loading your saved papers" />
+          ) : error ? (
+            <div className="result-feedback"><Alert error={error} /><button type="button" className="text-button" onClick={loadSavedPapers}>Try again</button></div>
           ) : !savedPapers.length ? (
             <div className="empty-mentor">
               <div>✦</div>
