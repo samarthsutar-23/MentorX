@@ -1,20 +1,25 @@
 import axios from 'axios';
 import { beginRequest, endRequest } from './loadingStore';
-const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api', withCredentials: true, headers: { 'Content-Type': 'application/json' } });
+import { resolveApiBaseUrl } from './apiConfig';
+
+export const API_BASE_URL = resolveApiBaseUrl(import.meta.env.VITE_API_URL, window.location);
+const api = axios.create({ baseURL: API_BASE_URL, withCredentials: true, headers: { 'Content-Type': 'application/json' } });
 
 api.interceptors.request.use((config) => {
-  beginRequest();
+  if (!config.skipGlobalLoading) {
+    beginRequest();
+    config.__tracksGlobalLoading = true;
+  }
   return config;
 }, (error) => {
-  endRequest();
   return Promise.reject(error);
 });
 
 api.interceptors.response.use((response) => {
-  endRequest();
+  if (response.config.__tracksGlobalLoading) endRequest();
   return response;
 }, (error) => {
-  endRequest();
+  if (error.config?.__tracksGlobalLoading) endRequest();
   return Promise.reject(error);
 });
 

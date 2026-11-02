@@ -101,8 +101,8 @@ export const generateGeminiContent = async ({ contents, config = {} }) => {
 };
 
 export const generateGeminiText = async (prompt, options = {}) => {
-  const { systemInstruction, responseMimeType, responseJsonSchema, temperature } = options;
-  const config = { ...(systemInstruction && { systemInstruction }), ...(responseMimeType && { responseMimeType }), ...(responseJsonSchema && { responseJsonSchema }), ...(typeof temperature === 'number' && { temperature }) };
+  const { systemInstruction, responseMimeType, responseJsonSchema, temperature, maxOutputTokens } = options;
+  const config = { ...(systemInstruction && { systemInstruction }), ...(responseMimeType && { responseMimeType }), ...(responseJsonSchema && { responseJsonSchema }), ...(typeof temperature === 'number' && { temperature }), ...(Number.isInteger(maxOutputTokens) && { maxOutputTokens }) };
   const response = await generateGeminiContent({ contents: prompt, config });
   return response.text;
 };
