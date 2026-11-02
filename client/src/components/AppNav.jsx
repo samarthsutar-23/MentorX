@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Bookmark, ChevronDown, ClipboardCheck, FileText, Folder, Home, LogIn, LogOut, Menu, MessageSquare, Moon, Sparkles, UserPlus, Users } from 'lucide-react';
+import { BookOpen, Bookmark, ChevronDown, ClipboardCheck, Cpu, FileText, Folder, Home, LogIn, LogOut, Menu, MessageSquare, Moon, Sparkles, UserPlus, Users } from 'lucide-react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { THEME_OPTIONS, useTheme } from '../context/ThemeContext';
 import './AppNav.css';
 
 const PRIVATE_SECTIONS = [
-  { title: 'Workspace', items: [['home', 'Home', '/dashboard', 'Home'], ['projects', 'My projects', '/dashboard', 'My projects'], ['bookmark', 'Saved ideas', '/dashboard', 'Saved ideas'], ['sparkles', 'AI Project Mentor', '/project-mentor/idea-generator'], ['feasibility', 'Feasibility analysis', '/project-mentor/feasibility'], ['details', 'Problem statements', '/project-mentor/problem-statement'], ['research', 'Research papers', '/project-mentor/research-papers']] },
+  { title: 'Workspace', items: [['home', 'Home', '/dashboard', 'Home'], ['projects', 'My projects', '/dashboard', 'My projects'], ['bookmark', 'Saved ideas', '/dashboard', 'Saved ideas'], ['sparkles', 'AI Project Mentor', '/project-mentor/idea-generator'], ['feasibility', 'Feasibility analysis', '/project-mentor/feasibility'], ['cpu', 'Technology stack', '/project-mentor/technology-stack'], ['details', 'Problem statements', '/project-mentor/problem-statement'], ['research', 'Research papers', '/project-mentor/research-papers']] },
   { title: 'Collaborate', items: [['teams', 'Discover teams', '/dashboard', 'Discover teams'], ['messages', 'Messages', '/dashboard', 'Messages']] },
 ];
 const PUBLIC_SECTIONS = [{ title: null, items: [['login', 'Sign in', '/login'], ['register', 'Create account', '/register'], ['terms', 'Terms & Conditions', '/terms']] }];
@@ -19,6 +19,7 @@ function NavGlyph({ name, active }) {
   if (name === 'teams') return <Users {...props} />;
   if (name === 'sparkles') return <Sparkles {...props} />;
   if (name === 'feasibility') return <ClipboardCheck {...props} />;
+  if (name === 'cpu') return <Cpu {...props} />;
   if (name === 'research') return <BookOpen {...props} />;
   if (name === 'details' || name === 'terms') return <FileText {...props} />;
   if (name === 'messages') return <MessageSquare {...props} fill="currentColor" />;
