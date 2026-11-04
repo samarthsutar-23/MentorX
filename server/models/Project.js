@@ -5,6 +5,11 @@ const projectSchema = new mongoose.Schema({
   title: { type: String, required: true, trim: true, minlength: 3, maxlength: 120 },
   description: { type: String, required: true, trim: true, minlength: 10, maxlength: 1000 },
   techStack: { type: [String], default: [] },
+  phases: [{
+    name: { type: String, required: true, trim: true, maxlength: 80 },
+    description: { type: String, trim: true, maxlength: 500, default: '' },
+    order: { type: Number, required: true, min: 0 }
+  }],
   status: { type: String, enum: ['Planning', 'In Progress', 'Completed'], default: 'Planning' }
 }, { timestamps: true, versionKey: false });
 

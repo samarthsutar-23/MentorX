@@ -13,6 +13,7 @@ import FeasibilityAnalysis from './pages/FeasibilityAnalysis';
 import FeasibilityReportPage from './pages/FeasibilityReportPage';
 import GlobalLoading from './components/GlobalLoading';
 import TechnologyStack from './pages/TechnologyStack';
+import ProjectProgress from './pages/ProjectProgress';
 
 export default function App() {
   return (
@@ -30,6 +31,7 @@ export default function App() {
           <Route path="/project-mentor/research-papers" element={<ResearchPapers />} />
           <Route path="/project-mentor/feasibility" element={<FeasibilityAnalysis />} />
           <Route path="/project-mentor/technology-stack" element={<TechnologyStack />} />
+          <Route path="/project-mentor/progress" element={<ProjectProgress />} />
           <Route path="/project-mentor/feasibility/report/:id" element={<FeasibilityReportPage />} />
           <Route path="/project-mentor/report/:ideaId" element={<ProjectReport />} />
         </Route>
