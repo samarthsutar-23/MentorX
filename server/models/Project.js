@@ -8,7 +8,9 @@ const projectSchema = new mongoose.Schema({
   phases: [{
     name: { type: String, required: true, trim: true, maxlength: 80 },
     description: { type: String, trim: true, maxlength: 500, default: '' },
-    order: { type: Number, required: true, min: 0 }
+    order: { type: Number, required: true, min: 0 },
+    roadmapId: { type: mongoose.Schema.Types.ObjectId, ref: 'ProjectRoadmap', default: null },
+    roadmapPhaseId: { type: String, trim: true, maxlength: 40, default: null }
   }],
   status: { type: String, enum: ['Planning', 'In Progress', 'Completed'], default: 'Planning' }
 }, { timestamps: true, versionKey: false });

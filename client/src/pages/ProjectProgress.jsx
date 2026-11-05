@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Plus, Trash2, Pencil, X, Check } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import Alert from '../components/Alert';
 import Loader from '../components/Loader';
 import api from '../services/api';
@@ -11,6 +12,7 @@ const blankMilestone = { title: '', description: '', phase: '', dueDate: '' };
 const dateLabel = (value) => value || 'No due date';
 
 export default function ProjectProgress() {
+  const navigate = useNavigate();
   const [projects, setProjects] = useState([]);
   const [projectId, setProjectId] = useState('');
   const [overview, setOverview] = useState(null);
@@ -106,7 +108,8 @@ export default function ProjectProgress() {
     <Alert error={error} success={success} />
     {loading ? <Loader title="Loading project progress" compact /> : overview && <>
       <section className="progress-overview panel"><div className="progress-main"><p className="eyebrow">OVERALL PROGRESS</p><strong>{overview.progress.percent === null ? '—' : `${overview.progress.percent}%`}</strong><p>{overview.progress.completedTasks} of {overview.progress.totalTasks} tasks completed</p>{overview.progress.percent !== null && <progress value={overview.progress.percent} max="100" aria-label="Overall project progress" />}</div><div className="progress-stats"><div><b>{overview.progress.overdueTasks}</b><span>Overdue</span></div><div><b>{overview.progress.blockedTasks}</b><span>Blocked</span></div><div><b>{overview.progress.waitingOnDependencies}</b><span>Waiting on dependencies</span></div></div></section>
-      {overview.progress.totalTasks === 0 && <section className="progress-empty panel"><h2>No tracked tasks yet</h2><p>Add real work items to calculate progress. Suggested development plans are not added as tasks.</p>{phases.length > 0 && <button className="progress-primary" type="button" onClick={openNewTask}>Add first task</button>}</section>}
+      {(!overview.roadmap || overview.roadmap.status === 'draft') && <section className="progress-roadmap-notice panel"><div><h2>{overview.roadmap?.status === 'draft' ? 'Roadmap approval required' : 'No approved roadmap'}</h2><p>{overview.roadmap?.status === 'draft' ? `“${overview.roadmap.title}” is a draft. Review and approve it before its planned work is loaded here.` : 'This project can still track manually created work. Approve a roadmap to automatically load its phases, milestones, and tasks here.'}</p></div><button className="progress-secondary" type="button" onClick={() => navigate('/project-mentor/roadmap')}>{overview.roadmap?.status === 'draft' ? 'Review roadmap' : 'Open roadmap generator'}</button></section>}
+      {overview.progress.totalTasks === 0 && <section className="progress-empty panel"><h2>{overview.roadmap?.status === 'approved' ? 'Approved roadmap has no tracked tasks yet' : 'No tracked tasks yet'}</h2><p>{overview.roadmap?.status === 'approved' ? 'The approved roadmap is being prepared for progress tracking. Refresh this page if tasks do not appear.' : 'Generate and approve a roadmap to load planned work automatically, or add a manual task.'}</p><div className="progress-empty-actions">{overview.roadmap?.status !== 'approved' && <button className="progress-secondary" type="button" onClick={() => navigate('/project-mentor/roadmap')}>{overview.roadmap?.status === 'draft' ? 'Review roadmap' : 'Generate roadmap'}</button>}{phases.length > 0 && <button className="progress-primary" type="button" onClick={openNewTask}>Add first task</button>}</div></section>}
       <div className="progress-columns">
         <section className="progress-section panel"><div className="progress-section-title"><div><h2>Phases</h2><p>Progress is based on completed tasks in each phase.</p></div><button type="button" className="progress-secondary" onClick={() => setPhases((items) => [...items, { name: '', description: '', order: items.reduce((max, item) => Math.max(max, Number(item.order) || 0), -1) + 1 }])}><Plus size={16} /> Add phase</button></div>
           {phases.length === 0 && <p className="progress-muted">Add a phase before creating tasks or milestones.</p>}

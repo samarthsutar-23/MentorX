@@ -5,7 +5,9 @@ const DEFAULT_MODEL = 'gemini-3.8-flash';
 const DEFAULT_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 const DEFAULT_MAX_ATTEMPTS = 4;
 const DEFAULT_RETRY_BASE_DELAY_MS = 500;
-const DEFAULT_TIMEOUT_MS = 25000;
+// Large structured outputs (such as roadmaps) can legitimately exceed 25 seconds.
+// The environment variable still overrides this and the existing 60-second cap remains.
+const DEFAULT_TIMEOUT_MS = 45000;
 const clients = new Map();
 
 const positiveInteger = (value, fallback, maximum) => {
@@ -38,6 +40,25 @@ const getStatus = (error) => {
   const match = String(error?.message || '').match(/(?:"code"\s*:\s*|HTTP\s+)(\d{3})/i);
   return match ? Number(match[1]) : undefined;
 };
+
+const safeDiagnostic = (value, maximum = 1500) => {
+  if (value === undefined || value === null) return undefined;
+  const serialized = typeof value === 'string' ? value : JSON.stringify(value);
+  return serialized
+    .replace(/(api[_-]?key|key)=([^\s&"']+)/gi, '$1=[REDACTED]')
+    .replace(/AIza[\w-]+/g, '[REDACTED]')
+    .slice(0, maximum);
+};
+
+const providerDiagnostics = (error, status, timeoutMs) => ({
+  status,
+  code: error?.code,
+  name: error?.name,
+  message: safeDiagnostic(error?.message),
+  details: safeDiagnostic(error?.details || error?.errorDetails || error?.response?.data?.error),
+  timedOut: ['AbortError', 'TimeoutError'].includes(error?.name) || error?.code === 'ETIMEDOUT',
+  timeoutMs,
+});
 
 const isTemporaryNetworkError = (error) => ['AbortError', 'TimeoutError'].includes(error?.name)
   || ['ECONNRESET', 'ECONNREFUSED', 'ENETUNREACH', 'ENOTFOUND', 'ETIMEDOUT', 'EAI_AGAIN'].includes(error?.code)
@@ -93,7 +114,7 @@ export const generateGeminiContent = async ({ contents, config = {} }) => {
     } catch (error) {
       lastError = error;
       const status = getStatus(error);
-      console.warn('Gemini provider request failed:', { status, code: error?.code, model: candidate.model, attempt: attempt + 1, keyIndex: candidate.keyIndex, willRetry: isTransientGeminiError(error) && attempt + 1 < maxAttempts });
+      console.warn('Gemini provider request failed:', { ...providerDiagnostics(error, status, timeoutMs), model: candidate.model, attempt: attempt + 1, keyIndex: candidate.keyIndex, willRetry: isTransientGeminiError(error) && attempt + 1 < maxAttempts });
       if (!isTransientGeminiError(error)) throw toProviderAppError(error);
     }
   }
@@ -104,5 +125,6 @@ export const generateGeminiText = async (prompt, options = {}) => {
   const { systemInstruction, responseMimeType, responseJsonSchema, temperature, maxOutputTokens } = options;
   const config = { ...(systemInstruction && { systemInstruction }), ...(responseMimeType && { responseMimeType }), ...(responseJsonSchema && { responseJsonSchema }), ...(typeof temperature === 'number' && { temperature }), ...(Number.isInteger(maxOutputTokens) && { maxOutputTokens }) };
   const response = await generateGeminiContent({ contents: prompt, config });
+  if (typeof response.text !== 'string' || !response.text.trim()) throw new AppError('The AI provider returned no generated text. Please retry.', 502);
   return response.text;
 };

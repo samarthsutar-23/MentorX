@@ -2,8 +2,10 @@ import mongoose from 'mongoose';
 import Project from '../models/Project.js';
 import Task from '../models/Task.js';
 import Milestone from '../models/Milestone.js';
+import ProjectRoadmap from '../models/ProjectRoadmap.js';
 import AppError from '../utils/AppError.js';
 import { calculateProjectProgress, formatDateOnly, parseDateOnly, validateDependencyGraph, validatePhaseUpdate, validateStatus, validId } from '../services/projectProgressService.js';
+import { materializeApprovedRoadmap } from '../services/roadmapApprovalService.js';
 
 const projectForOwner = async (projectId, ownerId) => {
   if (!validId(projectId)) throw new AppError('Project not found.', 404);
@@ -49,11 +51,15 @@ const validateAssignee = (assigneeId, project) => {
 export const getProjectProgress = async (req, res, next) => {
   try {
     const project = await projectForOwner(req.params.projectId, req.user._id);
+    const approvedRoadmap = await ProjectRoadmap.findOne({ userId: req.user._id, projectId: project._id, status: 'approved' }).sort({ version: -1 });
+    const draftRoadmap = approvedRoadmap ? null : await ProjectRoadmap.findOne({ userId: req.user._id, projectId: project._id, status: 'draft' }).sort({ version: -1 });
+    if (approvedRoadmap && !(await Task.exists({ project: project._id, roadmapId: approvedRoadmap._id }))) await materializeApprovedRoadmap({ project, roadmap: approvedRoadmap });
     const [tasks, milestones] = await Promise.all([
       Task.find({ project: project._id }).sort({ createdAt: 1 }),
       Milestone.find({ project: project._id }).sort({ createdAt: 1 })
     ]);
-    res.status(200).json({ success: true, ...calculateProjectProgress({ project, tasks, milestones, owner: req.user }) });
+    const roadmap = approvedRoadmap || draftRoadmap;
+    res.status(200).json({ success: true, roadmap: roadmap ? { _id: roadmap._id, title: roadmap.title, version: roadmap.version, status: roadmap.status, approvedAt: approvedRoadmap?.updatedAt || null } : null, ...calculateProjectProgress({ project, tasks, milestones, owner: req.user }) });
   } catch (error) { next(error); }
 };
 

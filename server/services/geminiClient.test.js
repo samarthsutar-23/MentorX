@@ -23,4 +23,5 @@ test('retries only transient provider and network failures', () => {
   assert.equal(isTransientGeminiError({ code: 'ETIMEDOUT' }), true);
   assert.equal(isTransientGeminiError({ status: 401 }), false);
   assert.equal(isTransientGeminiError({ status: 400 }), false);
+  assert.equal(isTransientGeminiError({ name: 'AbortError', code: 20 }), true);
 });

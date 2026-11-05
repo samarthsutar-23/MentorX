@@ -9,10 +9,13 @@ const taskSchema = new mongoose.Schema({
   status: { type: String, enum: ['Todo', 'In Progress', 'Blocked', 'Completed'], default: 'Todo' },
   dueDate: { type: Date, default: null },
   assignee: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
-  dependencies: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Task' }]
+  dependencies: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Task' }],
+  roadmapId: { type: mongoose.Schema.Types.ObjectId, ref: 'ProjectRoadmap', default: null, index: true },
+  roadmapTaskId: { type: String, trim: true, maxlength: 40, default: null }
 }, { timestamps: true, versionKey: false });
 
 taskSchema.index({ project: 1, phase: 1 });
 taskSchema.index({ project: 1, dueDate: 1 });
+taskSchema.index({ project: 1, roadmapId: 1, roadmapTaskId: 1 }, { unique: true, partialFilterExpression: { roadmapId: { $type: 'objectId' }, roadmapTaskId: { $type: 'string' } } });
 
 export default mongoose.model('Task', taskSchema);
