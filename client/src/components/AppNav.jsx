@@ -6,7 +6,7 @@ import { THEME_OPTIONS, useTheme } from '../context/ThemeContext';
 import './AppNav.css';
 
 const PRIVATE_SECTIONS = [
-  { title: 'Workspace', items: [['home', 'Home', '/dashboard', 'Home'], ['projects', 'My projects', '/dashboard', 'My projects'], ['bookmark', 'Saved ideas', '/dashboard', 'Saved ideas'], ['sparkles', 'AI Project Mentor', '/project-mentor/idea-generator'], ['feasibility', 'Feasibility analysis', '/project-mentor/feasibility'], ['cpu', 'Technology stack', '/project-mentor/technology-stack'], ['details', 'Problem statements', '/project-mentor/problem-statement'], ['research', 'Research papers', '/project-mentor/research-papers']] },
+  { title: 'Workspace', items: [['home', 'Home', '/dashboard', 'Home'], ['projects', 'My projects', '/dashboard', 'My projects'], ['progress', 'Project progress', '/project-mentor/progress'], ['bookmark', 'Saved ideas', '/dashboard', 'Saved ideas'], ['sparkles', 'AI Project Mentor', '/project-mentor/idea-generator'], ['feasibility', 'Feasibility analysis', '/project-mentor/feasibility'], ['cpu', 'Technology stack', '/project-mentor/technology-stack'], ['details', 'Problem statements', '/project-mentor/problem-statement'], ['research', 'Research papers', '/project-mentor/research-papers']] },
   { title: 'Collaborate', items: [['teams', 'Discover teams', '/dashboard', 'Discover teams'], ['messages', 'Messages', '/dashboard', 'Messages']] },
 ];
 const PUBLIC_SECTIONS = [{ title: null, items: [['login', 'Sign in', '/login'], ['register', 'Create account', '/register'], ['terms', 'Terms & Conditions', '/terms']] }];
@@ -15,6 +15,7 @@ function NavGlyph({ name, active }) {
   const props = { size: 20, strokeWidth: 2, 'aria-hidden': true };
   if (name === 'home') return <Home {...props} fill={active ? 'currentColor' : 'none'} />;
   if (name === 'projects') return <Folder {...props} fill="currentColor" />;
+  if (name === 'progress') return <ClipboardCheck {...props} />;
   if (name === 'bookmark') return <Bookmark {...props} />;
   if (name === 'teams') return <Users {...props} />;
   if (name === 'sparkles') return <Sparkles {...props} />;
