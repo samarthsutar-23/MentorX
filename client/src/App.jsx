@@ -15,30 +15,34 @@ import GlobalLoading from './components/GlobalLoading';
 import TechnologyStack from './pages/TechnologyStack';
 import ProjectProgress from './pages/ProjectProgress';
 import ProjectRoadmap from './pages/ProjectRoadmap';
+import WeeklyPlanning from './pages/WeeklyPlanning';
 
 export default function App() {
   return (
     <>
       <GlobalLoading />
       <Routes>
-      <Route element={<AppLayout />}>
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/terms" element={<Terms />} />
-        <Route element={<ProtectedRoute />}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/project-mentor/idea-generator" element={<IdeaGenerator />} />
-          <Route path="/project-mentor/problem-statement" element={<ProblemStatementGenerator />} />
-          <Route path="/project-mentor/research-papers" element={<ResearchPapers />} />
-          <Route path="/project-mentor/feasibility" element={<FeasibilityAnalysis />} />
-          <Route path="/project-mentor/technology-stack" element={<TechnologyStack />} />
-          <Route path="/project-mentor/progress" element={<ProjectProgress />} />
-          <Route path="/project-mentor/roadmap" element={<ProjectRoadmap />} />
-          <Route path="/project-mentor/feasibility/report/:id" element={<FeasibilityReportPage />} />
-          <Route path="/project-mentor/report/:ideaId" element={<ProjectReport />} />
+        <Route element={<AppLayout />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/terms" element={<Terms />} />
+
+          <Route element={<ProtectedRoute />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/project-mentor/idea-generator" element={<IdeaGenerator />} />
+            <Route path="/project-mentor/problem-statement" element={<ProblemStatementGenerator />} />
+            <Route path="/project-mentor/research-papers" element={<ResearchPapers />} />
+            <Route path="/project-mentor/feasibility" element={<FeasibilityAnalysis />} />
+            <Route path="/project-mentor/technology-stack" element={<TechnologyStack />} />
+            <Route path="/project-mentor/progress" element={<ProjectProgress />} />
+            <Route path="/project-mentor/roadmap" element={<ProjectRoadmap />} />
+            <Route path="/project-mentor/weekly-planning" element={<WeeklyPlanning />} />
+            <Route path="/project-mentor/feasibility/report/:id" element={<FeasibilityReportPage />} />
+            <Route path="/project-mentor/report/:ideaId" element={<ProjectReport />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Route>
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
-      </Route>
       </Routes>
     </>
   );

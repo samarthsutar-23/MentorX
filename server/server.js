@@ -1,17 +1,110 @@
-import 'dotenv/config'; import express from 'express'; import cors from 'cors'; import cookieParser from 'cookie-parser';
-import { connectDatabase } from './config/db.js'; import authRoutes from './routes/authRoutes.js'; import projectRoutes from './routes/projectRoutes.js'; import aiRoutes from './routes/aiRoutes.js'; import researchPaperRoutes from './routes/researchPaperRoutes.js'; import feasibilityRoutes from './routes/feasibilityRoutes.js'; import roadmapRoutes from './routes/roadmapRoutes.js'; import { errorHandler, notFound } from './middleware/errorMiddleware.js';
-import { logGeminiConfiguration } from './services/geminiClient.js';
-if (!process.env.MONGODB_URI || !process.env.JWT_SECRET) throw new Error('MONGODB_URI and JWT_SECRET must be configured in .env.');
+import 'dotenv/config';
+
+import express from 'express';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+
+import { connectDatabase } from './config/db.js';
+
+import authRoutes from './routes/authRoutes.js';
+import projectRoutes from './routes/projectRoutes.js';
+import aiRoutes from './routes/aiRoutes.js';
+import researchPaperRoutes from './routes/researchPaperRoutes.js';
+import feasibilityRoutes from './routes/feasibilityRoutes.js';
+import roadmapRoutes from './routes/roadmapRoutes.js';
+import weeklyPlanningRoutes from './routes/weeklyPlanningRoutes.js';
+
+import {
+  errorHandler,
+  notFound
+} from './middleware/errorMiddleware.js';
+
+import {
+  logGeminiConfiguration
+} from './services/geminiClient.js';
+
+if (
+  !process.env.MONGODB_URI ||
+  !process.env.JWT_SECRET
+) {
+  throw new Error(
+    'MONGODB_URI and JWT_SECRET must be configured in .env.'
+  );
+}
+
 const app = express();
-const configuredClient = process.env.CLIENT_URL || 'http://localhost:5173';
+
+const configuredClient =
+  process.env.CLIENT_URL || 'http://localhost:5173';
+
 app.use(cors({
   origin: (origin, callback) => {
-    // Development allows a device on the same local network. Production only allows CLIENT_URL.
-    if (!origin || origin === configuredClient || process.env.NODE_ENV !== 'production') return callback(null, true);
-    return callback(new Error('Origin is not allowed by CORS.'));
+    // Development allows a device on the same local network.
+    // Production only allows CLIENT_URL.
+
+    if (
+      !origin ||
+      origin === configuredClient ||
+      process.env.NODE_ENV !== 'production'
+    ) {
+      return callback(null, true);
+    }
+
+    return callback(
+      new Error('Origin is not allowed by CORS.')
+    );
   },
+
   credentials: true
 }));
-app.use(express.json({ limit: '100kb' })); app.use(cookieParser());
-app.get('/api/health', (req, res) => res.json({ success: true, message: 'API is healthy.' })); app.use('/api/auth', authRoutes); app.use('/api/projects', projectRoutes); app.use('/api/ai', aiRoutes); app.use('/api/roadmap', roadmapRoutes); app.use('/api/research-papers', researchPaperRoutes); app.use('/api/feasibility-analyses', feasibilityRoutes); app.use(notFound); app.use(errorHandler);
-connectDatabase().then(() => app.listen(process.env.PORT || 5000, () => { console.log(`Server listening on port ${process.env.PORT || 5000}`); logGeminiConfiguration(); })).catch((error) => { console.error('Database connection failed:', error.message); process.exit(1); });
+
+app.use(express.json({ limit: '100kb' }));
+
+app.use(cookieParser());
+
+// Health check
+app.get('/api/health', (req, res) => {
+  res.json({
+    success: true,
+    message: 'API is healthy.'
+  });
+});
+
+// Existing routes
+app.use('/api/auth', authRoutes);
+app.use('/api/projects', projectRoutes);
+app.use('/api/ai', aiRoutes);
+app.use('/api/roadmap', roadmapRoutes);
+
+// New Weekly Planning route
+app.use('/api/weekly-plans', weeklyPlanningRoutes);
+
+app.use('/api/research-papers', researchPaperRoutes);
+app.use('/api/feasibility-analyses', feasibilityRoutes);
+
+// Error handling
+app.use(notFound);
+app.use(errorHandler);
+
+// Connect database and start server
+connectDatabase()
+  .then(() => {
+    app.listen(
+      process.env.PORT || 5000,
+      () => {
+        console.log(
+          `Server listening on port ${process.env.PORT || 5000}`
+        );
+
+        logGeminiConfiguration();
+      }
+    );
+  })
+  .catch((error) => {
+    console.error(
+      'Database connection failed:',
+      error.message
+    );
+
+    process.exit(1);
+  });
