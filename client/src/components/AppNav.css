@@ -1,5 +1,5 @@
 .app-shell:has(> .app-nav-slot){grid-template-columns:248px minmax(0,1fr)}.app-nav-slot{min-width:0;width:248px}
-.sidebar{position:sticky;top:0;box-sizing:border-box;width:248px;min-width:248px;height:100vh;flex-shrink:0;overflow:hidden!important;padding:16px!important;background:#0e1115!important;border-right:1px solid #1a2027!important;color:#d0d6dc;font-family:Inter,system-ui,sans-serif}
+.sidebar{position:sticky;top:0;box-sizing:border-box;width:248px;min-width:248px;height:100vh;flex-shrink:0;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:none;-ms-overflow-style:none;padding:16px!important;background:#0e1115!important;border-right:1px solid #1a2027!important;color:#d0d6dc;font-family:Inter,system-ui,sans-serif}
 .sidebar .nav-toggle{display:flex!important;width:216px;height:56px;align-items:center;justify-content:flex-start!important;gap:14px;margin:0 0 16px;padding:0 12px!important;border:0;border-bottom:1px solid #1f252c;border-radius:0;background:transparent;color:#fff}
 .sidebar .nav-toggle span{display:inline!important;color:#fff;font-family:Inter,system-ui,sans-serif;font-size:18px;font-weight:800;letter-spacing:-.01em}
 .sidebar nav{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;gap:3px!important;overflow:visible!important}.sidebar .nav-group{display:contents!important}.sidebar .nav-group-title{display:none!important}
@@ -11,3 +11,4 @@
 .nav-backdrop{position:fixed;inset:0;z-index:35;border:0;background:transparent}
 @media(min-width:980px){.sidebar.overlay-open{position:fixed;z-index:40;box-shadow:var(--shadow-lg)}.sidebar.overlay-open~.app-content{margin:0}.sidebar.overlay-open+.nav-backdrop{display:block}}
 @media(max-width:899px){.app-shell:has(> .sidebar){grid-template-columns:1fr}.sidebar{position:fixed;left:0;z-index:40;transform:translateX(-100%);transition:transform .2s ease}.sidebar.mobile-open{transform:translateX(0)}.sidebar-drawer-trigger{display:grid;position:fixed;z-index:39;top:16px;left:16px;width:44px;height:44px;place-items:center;border:1px solid #1f252c;border-radius:10px;background:#0e1115;color:#fff}.sidebar.mobile-open~.sidebar-drawer-trigger{display:none}}
+.sidebar::-webkit-scrollbar{display:none}

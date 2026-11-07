@@ -47,6 +47,14 @@ const pretty = (value) =>
       )
     : '—';
 
+const dayName = (value) =>
+  new Date(`${value}T00:00:00.000Z`).toLocaleDateString(undefined, {
+    weekday: 'short',
+    timeZone: 'UTC'
+  });
+
+const dayNumber = (value) => Number(value.slice(8, 10));
+
 export default function WeeklyPlanning() {
   const navigate = useNavigate();
 
@@ -128,6 +136,11 @@ export default function WeeklyPlanning() {
   }, [projectId, week, load]);
 
   const plan = data?.plan;
+
+  const weekDays = Array.from({ length: 7 }, (_, i) =>
+    addDays(week, i)
+  );
+  const todayIso = iso(new Date());
 
   const taskLookup = useMemo(
     () =>
@@ -358,42 +371,62 @@ export default function WeeklyPlanning() {
       <Alert error={error} success={success} />
 
       <section className="weekly-toolbar panel">
-        <div>
-          <span className="weekly-overline">
-            <CalendarDays size={15} />
-            PLANNING WEEK
-          </span>
+        <div className="weekly-toolbar-top">
+          <div>
+            <span className="weekly-overline">
+              <CalendarDays size={15} />
+              PLANNING WEEK
+            </span>
 
-          <h2>
-            {pretty(week)} – {pretty(addDays(week, 6))}
-          </h2>
+            <h2>
+              {pretty(week)} – {pretty(addDays(week, 6))}
+            </h2>
+          </div>
+
+          <div className="weekly-controls">
+            <button
+              type="button"
+              aria-label="Previous week"
+              onClick={() => setWeek(addDays(week, -7))}
+            >
+              <ChevronLeft size={18} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                setWeek(mondayOf(iso(new Date())))
+              }
+            >
+              This week
+            </button>
+
+            <button
+              type="button"
+              aria-label="Next week"
+              onClick={() => setWeek(addDays(week, 7))}
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
         </div>
 
-        <div className="weekly-controls">
-          <button
-            type="button"
-            aria-label="Previous week"
-            onClick={() => setWeek(addDays(week, -7))}
-          >
-            <ChevronLeft size={18} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() =>
-              setWeek(mondayOf(iso(new Date())))
-            }
-          >
-            This week
-          </button>
-
-          <button
-            type="button"
-            aria-label="Next week"
-            onClick={() => setWeek(addDays(week, 7))}
-          >
-            <ChevronRight size={18} />
-          </button>
+        <div className="weekly-days">
+          {weekDays.map((day) => (
+            <div
+              key={day}
+              className={`weekly-day${
+                day === todayIso ? ' today' : ''
+              }${
+                [5, 6].includes(weekDays.indexOf(day))
+                  ? ' weekend'
+                  : ''
+              }`}
+            >
+              <span>{dayName(day)}</span>
+              <strong>{dayNumber(day)}</strong>
+            </div>
+          ))}
         </div>
       </section>
 
