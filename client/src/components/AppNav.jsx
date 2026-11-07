@@ -17,7 +17,8 @@ import {
   Route,
   Sparkles,
   UserPlus,
-  Users
+  Users,
+  Target
 } from 'lucide-react';
 
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -40,6 +41,12 @@ const PRIVATE_SECTIONS = [
       ['cpu', 'Technology stack', '/project-mentor/technology-stack'],
       ['details', 'Problem statements', '/project-mentor/problem-statement'],
       ['research', 'Research papers', '/project-mentor/research-papers']
+    ]
+  },
+  {
+    title: 'Phase 2 · AI Team Matchmaker',
+    items: [
+      ['target', 'Skill gap identification', '/team-matchmaker/skill-gap']
     ]
   },
   {
@@ -76,6 +83,7 @@ function NavGlyph({ name, active }) {
   if (name === 'weekly') return <CalendarDays {...props} />;
   if (name === 'bookmark') return <Bookmark {...props} />;
   if (name === 'teams') return <Users {...props} />;
+  if (name === 'target') return <Target {...props} />;
   if (name === 'sparkles') return <Sparkles {...props} />;
   if (name === 'feasibility') return <ClipboardCheck {...props} />;
   if (name === 'cpu') return <Cpu {...props} />;

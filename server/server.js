@@ -13,6 +13,7 @@ import researchPaperRoutes from './routes/researchPaperRoutes.js';
 import feasibilityRoutes from './routes/feasibilityRoutes.js';
 import roadmapRoutes from './routes/roadmapRoutes.js';
 import weeklyPlanningRoutes from './routes/weeklyPlanningRoutes.js';
+import skillGapRoutes from './routes/skillGapRoutes.js';
 
 import {
   errorHandler,
@@ -78,6 +79,7 @@ app.use('/api/roadmap', roadmapRoutes);
 
 // New Weekly Planning route
 app.use('/api/weekly-plans', weeklyPlanningRoutes);
+app.use('/api/skill-gap', skillGapRoutes);
 
 app.use('/api/research-papers', researchPaperRoutes);
 app.use('/api/feasibility-analyses', feasibilityRoutes);
