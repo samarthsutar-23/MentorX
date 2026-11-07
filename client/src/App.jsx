@@ -16,6 +16,7 @@ import TechnologyStack from './pages/TechnologyStack';
 import ProjectProgress from './pages/ProjectProgress';
 import ProjectRoadmap from './pages/ProjectRoadmap';
 import WeeklyPlanning from './pages/WeeklyPlanning';
+import SkillGapIdentification from './pages/SkillGapIdentification';
 
 export default function App() {
   return (
@@ -37,6 +38,7 @@ export default function App() {
             <Route path="/project-mentor/progress" element={<ProjectProgress />} />
             <Route path="/project-mentor/roadmap" element={<ProjectRoadmap />} />
             <Route path="/project-mentor/weekly-planning" element={<WeeklyPlanning />} />
+            <Route path="/team-matchmaker/skill-gap" element={<SkillGapIdentification />} />
             <Route path="/project-mentor/feasibility/report/:id" element={<FeasibilityReportPage />} />
             <Route path="/project-mentor/report/:ideaId" element={<ProjectReport />} />
           </Route>
