@@ -353,3 +353,165 @@
     font-size: 23px;
   }
 }
+
+/* =========================================================
+   UI FIXES — project picker visibility + planning-week card
+   (append at the very END of WeeklyPlanning.css)
+   ========================================================= */
+
+/* Map the variable names this file uses to the app's real theme
+   variables (the old names did not exist, so colors fell back to
+   white background + light text in dark mode = invisible text). */
+.weekly-page {
+  --border-color: var(--border);
+  --surface: var(--card);
+  --text-primary: var(--foreground);
+  --text-secondary: var(--muted);
+}
+
+/* Project picker */
+.weekly-project-picker {
+  color: var(--card-foreground);
+}
+
+.weekly-project-picker select {
+  min-height: 44px;
+  width: 100%;
+  padding: 0 38px 0 14px;
+  border: 1px solid var(--input-border);
+  border-radius: 10px;
+  background-color: var(--input);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23989fb3' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
+.weekly-project-picker select:focus {
+  outline: 0;
+  border-color: var(--input-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+}
+
+.weekly-project-picker select option {
+  background: var(--card);
+  color: var(--foreground);
+}
+
+/* The global .panel class forces min-height: 260px, which made the
+   planning-week block (and the small cards) look empty. */
+.weekly-toolbar.panel,
+.weekly-metric.panel,
+.weekly-objective.panel,
+.weekly-section.panel {
+  min-height: 0;
+}
+
+/* Planning-week card */
+.weekly-toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+  padding: 20px 22px;
+}
+
+.weekly-toolbar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.weekly-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-weight: 600;
+  font-size: 13px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.weekly-controls button:hover {
+  border-color: var(--primary);
+  background: var(--panel-hover);
+}
+
+.weekly-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.weekly-day {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--card) 85%, var(--secondary));
+}
+
+.weekly-day span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.weekly-day strong {
+  font-size: 20px;
+  line-height: 1;
+  color: var(--card-foreground);
+}
+
+.weekly-day.weekend strong {
+  color: var(--muted);
+}
+
+.weekly-day.today {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.weekly-day.today span,
+.weekly-day.today strong {
+  color: var(--primary-foreground);
+}
+
+@media (max-width: 520px) {
+  .weekly-toolbar {
+    align-items: stretch;
+  }
+
+  .weekly-days {
+    gap: 5px;
+  }
+
+  .weekly-day {
+    padding: 8px 2px;
+    border-radius: 9px;
+  }
+
+  .weekly-day strong {
+    font-size: 16px;
+  }
+
+  .weekly-day span {
+    font-size: 9px;
+    letter-spacing: 0.02em;
+  }
+}

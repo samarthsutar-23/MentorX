@@ -18,7 +18,8 @@ import {
   Sparkles,
   UserPlus,
   Users,
-  Target
+  Target,
+  BriefcaseBusiness
 } from 'lucide-react';
 
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -46,7 +47,8 @@ const PRIVATE_SECTIONS = [
   {
     title: 'Phase 2 · AI Team Matchmaker',
     items: [
-      ['target', 'Skill gap identification', '/team-matchmaker/skill-gap']
+      ['target', 'Skill gap identification', '/team-matchmaker/skill-gap'],
+      ['roles', 'Role recommendation', '/team-matchmaker/role-recommendation']
     ]
   },
   {
@@ -84,6 +86,7 @@ function NavGlyph({ name, active }) {
   if (name === 'bookmark') return <Bookmark {...props} />;
   if (name === 'teams') return <Users {...props} />;
   if (name === 'target') return <Target {...props} />;
+  if (name === 'roles') return <BriefcaseBusiness {...props} />;
   if (name === 'sparkles') return <Sparkles {...props} />;
   if (name === 'feasibility') return <ClipboardCheck {...props} />;
   if (name === 'cpu') return <Cpu {...props} />;
