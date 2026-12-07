@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   BookOpen,
+  Bell,
   Bookmark,
   CalendarDays,
   ChevronDown,
@@ -49,6 +50,8 @@ const PRIVATE_SECTIONS = [
     items: [
       ['target', 'Skill gap identification', '/team-matchmaker/skill-gap'],
       ['roles', 'Role recommendation', '/team-matchmaker/role-recommendation']
+      ,['teams', 'Skill-based matching', '/team-matchmaker/skill-matching'],
+      ['notifications', 'My invitations', '/my-invitations']
     ]
   },
   {
@@ -91,6 +94,7 @@ function NavGlyph({ name, active }) {
   if (name === 'feasibility') return <ClipboardCheck {...props} />;
   if (name === 'cpu') return <Cpu {...props} />;
   if (name === 'research') return <BookOpen {...props} />;
+  if (name === 'notifications') return <Bell {...props} />;
   if (name === 'details' || name === 'terms') return <FileText {...props} />;
   if (name === 'messages') return <MessageSquare {...props} fill="currentColor" />;
   if (name === 'login') return <LogIn {...props} />;

@@ -18,6 +18,8 @@ import ProjectRoadmap from './pages/ProjectRoadmap';
 import WeeklyPlanning from './pages/WeeklyPlanning';
 import SkillGapIdentification from './pages/SkillGapIdentification';
 import RoleRecommendation from './pages/roleRecommendations';
+import TeamMatching from './pages/TeamMatching';
+import Invitations from './pages/Invitations';
 
 export default function App() {
   return (
@@ -41,6 +43,8 @@ export default function App() {
             <Route path="/project-mentor/weekly-planning" element={<WeeklyPlanning />} />
             <Route path="/team-matchmaker/skill-gap" element={<SkillGapIdentification />} />
             <Route path="/team-matchmaker/role-recommendation" element={<RoleRecommendation />} />
+            <Route path="/team-matchmaker/skill-matching" element={<TeamMatching />} />
+            <Route path="/my-invitations" element={<Invitations />} />
             <Route path="/project-mentor/feasibility/report/:id" element={<FeasibilityReportPage />} />
             <Route path="/project-mentor/report/:ideaId" element={<ProjectReport />} />
           </Route>

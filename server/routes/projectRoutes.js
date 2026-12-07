@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { createProject, exploreProjects, getMyProjects } from '../controllers/projectController.js';
+import { createProject, exploreProjects, getMyProjects, updateMatchingSettings } from '../controllers/projectController.js';
 import { protect } from '../middleware/authMiddleware.js';
 import { createMilestone, createTask, deleteMilestone, deleteTask, getProjectProgress, updateMilestone, updateProjectPhases, updateTask } from '../controllers/projectProgressController.js';
 import { getProjectSkillGap } from '../controllers/skillGapController.js';
@@ -9,6 +9,7 @@ router.use(protect);
 router.get('/explore', exploreProjects);
 router.get('/:projectId/progress', getProjectProgress);
 router.get('/:projectId/skill-gap', getProjectSkillGap);
+router.patch('/:projectId/matching', updateMatchingSettings);
 router.patch('/:projectId/phases', updateProjectPhases);
 router.post('/:projectId/tasks', createTask);
 router.patch('/:projectId/tasks/:taskId', updateTask);

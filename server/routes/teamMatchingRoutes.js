@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import { protect } from '../middleware/authMiddleware.js';
+import { findTeams, findCandidates, getCandidatesForTeam, getMatch, refreshMatch, createRequest, listRequests, listNotifications, reviewCandidate, updateRequest, withdrawRequest } from '../controllers/teamMatchingController.js';
+const router = Router(); router.use(protect);
+router.post('/find-teams', findTeams); router.get('/recommended-teams', findTeams);
+router.post('/find-candidates', findCandidates); router.get('/teams/:teamId/candidates', getCandidatesForTeam);
+router.get('/requests', listRequests); router.post('/requests', createRequest); router.patch('/requests/:requestId', updateRequest); router.delete('/requests/:requestId', withdrawRequest);
+router.post('/reviews', reviewCandidate); router.get('/notifications', listNotifications);
+router.get('/:matchId', getMatch); router.post('/:matchId/refresh', refreshMatch);
+export default router;

@@ -33,6 +33,7 @@ export default function Dashboard() {
   const [projects, setProjects] = useState([]);
   const [discoverProjects, setDiscoverProjects] = useState([]);
   const [savedIdeas, setSavedIdeas] = useState([]);
+  const [invitationNotifications, setInvitationNotifications] = useState([]);
   const [projectForm, setProjectForm] = useState(emptyProject);
   const [showProjectForm, setShowProjectForm] = useState(false);
   const [error, setError] = useState('');
@@ -81,8 +82,18 @@ export default function Dashboard() {
     }
   };
 
+  const loadInvitationNotifications = async () => {
+    try {
+      const { data } = await api.get('/team-matching/notifications', { skipGlobalLoading: true });
+      setInvitationNotifications(data.notifications || []);
+    } catch {
+      // Invitation notifications are additive; retain the dashboard when unavailable.
+    }
+  };
+
   useEffect(() => {
     loadProjects();
+    loadInvitationNotifications();
   }, []);
 
   useEffect(() => {
@@ -795,6 +806,16 @@ export default function Dashboard() {
   </div>;
 
   const notifications = [
+    ...invitationNotifications.map((notification) => {
+      const request = notification.requestId;
+      const project = request?.projectId?.title || 'a project';
+      const actor = request?.senderId?.name || 'A team owner';
+      return {
+        title: notification.type === 'INVITATION_RECEIVED' ? `Invitation to ${project}` : `Invitation ${request?.status?.toLowerCase() || 'updated'}`,
+        text: notification.type === 'INVITATION_RECEIVED' ? `${actor} invited you to join.` : `Your invitation for ${project} was updated.`,
+        run: () => navigate('/my-invitations'),
+      };
+    }),
     !projects.length && {
       title: 'Create your first project',
       text: 'Share an idea and build the team it needs.',

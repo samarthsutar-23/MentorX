@@ -5,6 +5,12 @@ const projectSchema = new mongoose.Schema({
   title: { type: String, required: true, trim: true, minlength: 3, maxlength: 120 },
   description: { type: String, required: true, trim: true, minlength: 10, maxlength: 1000 },
   techStack: { type: [String], default: [] },
+  matching: {
+    recruitmentStatus: { type: String, enum: ['open', 'paused', 'closed'], default: 'closed' },
+    maxTeamSize: { type: Number, min: 1, max: 100, default: 5 },
+    expectedCommitment: { type: String, trim: true, maxlength: 120, default: '' },
+    domain: { type: String, trim: true, maxlength: 100, default: '' }
+  },
   phases: [{
     name: { type: String, required: true, trim: true, maxlength: 80 },
     description: { type: String, trim: true, maxlength: 500, default: '' },

@@ -24,11 +24,20 @@ export const validateRegistration = (body) => {
 };
 
 export const validateProfileUpdate = (body) => {
-  const allowed = ['name', 'college', 'branch', 'graduationYear', 'skills', 'interests', 'experience', 'githubUsername', 'linkedinUrl', 'googleScholarUrl', 'profilePicture'];
+  const allowed = ['name', 'college', 'branch', 'graduationYear', 'skills', 'skillDetails', 'matchingPreferences', 'interests', 'experience', 'githubUsername', 'linkedinUrl', 'googleScholarUrl', 'profilePicture'];
   const update = Object.fromEntries(Object.entries(body).filter(([key]) => allowed.includes(key)));
   if (!Object.keys(update).length) throw new AppError('No permitted fields supplied.', 400);
   if (update.skills) update.skills = normaliseList(update.skills, 'skills');
   if (update.interests) update.interests = normaliseList(update.interests, 'interests');
+  if (update.skillDetails !== undefined) {
+    if (!Array.isArray(update.skillDetails)) throw new AppError('skillDetails must be an array.', 400);
+    update.skillDetails = update.skillDetails.slice(0, 50).map(item => ({ name: String(item?.name || '').trim(), level: item?.level || 'Beginner', verified: Boolean(item?.verified), evidenceConfidence: Number(item?.evidenceConfidence ?? 0.35) })).filter(item => item.name && ['Beginner', 'Intermediate', 'Advanced', 'Expert'].includes(item.level) && item.evidenceConfidence >= 0 && item.evidenceConfidence <= 1);
+  }
+  if (update.matchingPreferences !== undefined) {
+    const preference = update.matchingPreferences || {};
+    if (!['Unavailable', 'Limited', 'Part-time', 'Available'].includes(preference.availability || 'Unavailable')) throw new AppError('Invalid availability.', 400);
+    update.matchingPreferences = { discoverable: Boolean(preference.discoverable), availability: preference.availability || 'Unavailable', preferredRoles: normaliseList(preference.preferredRoles || [], 'preferredRoles'), preferredTechnologies: normaliseList(preference.preferredTechnologies || [], 'preferredTechnologies'), portfolioUrl: String(preference.portfolioUrl || '').trim() };
+  }
   if (update.graduationYear) update.graduationYear = Number(update.graduationYear);
   if (update.experience && !['Beginner', 'Intermediate', 'Advanced'].includes(update.experience)) throw new AppError('Invalid experience level.', 400);
   ['linkedinUrl', 'googleScholarUrl', 'profilePicture'].forEach((key) => { if (update[key] && !url.test(update[key])) throw new AppError(`${key} must begin with https://.`, 400); });
