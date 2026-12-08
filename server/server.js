@@ -16,6 +16,7 @@ import weeklyPlanningRoutes from './routes/weeklyPlanningRoutes.js';
 import skillGapRoutes from './routes/skillGapRoutes.js';
 import roleRecommendationRoutes from './routes/roleRecommendationRoutes.js';
 import teamMatchingRoutes from './routes/teamMatchingRoutes.js';
+import assessmentRoutes from './routes/assessmentRoutes.js';
 
 import {
   errorHandler,
@@ -87,6 +88,7 @@ app.use('/api/research-papers', researchPaperRoutes);
 app.use('/api/feasibility-analyses', feasibilityRoutes);
 app.use('/api/role-recommendations', roleRecommendationRoutes);
 app.use('/api/team-matching', teamMatchingRoutes);
+app.use('/api/assessments', assessmentRoutes);
 // Error handling
 app.use(notFound);
 app.use(errorHandler);
