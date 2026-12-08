@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { getGeminiApiKeys, getGeminiModels, isTransientGeminiError } from './geminiClient.js';
+import { getGeminiApiKeys, getGeminiModels, isModelAvailabilityError, isTransientGeminiError } from './geminiClient.js';
 
 test('loads configured Gemini keys in priority order without duplicates', () => {
   const keys = getGeminiApiKeys({ GEMINI_API_KEY: 'primary', GEMINI_API_KEY_2: 'second', GEMINI_API_KEY_1: 'first', GEMINI_API_KEY_3: 'primary' });
@@ -24,4 +24,10 @@ test('retries only transient provider and network failures', () => {
   assert.equal(isTransientGeminiError({ status: 401 }), false);
   assert.equal(isTransientGeminiError({ status: 400 }), false);
   assert.equal(isTransientGeminiError({ name: 'AbortError', code: 20 }), true);
+});
+
+test('identifies unavailable model errors so an explicitly configured fallback can be tried', () => {
+  assert.equal(isModelAvailabilityError({ status: 404, message: 'model not found' }), true);
+  assert.equal(isModelAvailabilityError({ message: 'resource not available for this model' }), true);
+  assert.equal(isModelAvailabilityError({ status: 401, message: 'invalid API key' }), false);
 });

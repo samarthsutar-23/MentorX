@@ -13,9 +13,13 @@ export const classify = (required, available) => {
   return related ? { type: 'Related Match', skill: related } : { type: 'Missing Skill', skill: null };
 };
 export const profileSkills = user => {
-  const details = Array.isArray(user.skillDetails) ? user.skillDetails.filter(x => x?.name) : [];
-  const detailed = new Set(details.map(x => norm(x.name)));
-  return [...details, ...(user.skills || []).filter(x => !detailed.has(norm(x))).map(name => ({ name, level: 'Beginner', verified: false, evidenceConfidence: 0.35 }))];
+  const verified = Array.isArray(user.verifiedSkills) ? user.verifiedSkills : [];
+  const claimedNames = new Set([...(user.skills || []), ...(user.skillDetails || []).map(item => item?.name)].filter(Boolean).map(norm));
+  // A profile claim only identifies a skill. It supplies neither proficiency nor evidence.
+  return [...claimedNames].map(name => {
+    const record = verified.find(item => norm(item.normalizedSkill || item.skill) === name);
+    return record ? { name: record.skill, level: record.proficiency, verified: true, evidenceConfidence: Number(record.confidence || 0) / 100, verifiedScore: record.overallScore } : { name, level: 'None', verified: false, evidenceConfidence: 0 };
+  });
 };
 export function scoreMatch({ candidate, requirements, roles = [] }) {
   const skills = profileSkills(candidate); const required = requirements.length ? requirements : [];

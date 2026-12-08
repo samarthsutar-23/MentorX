@@ -48,6 +48,7 @@ const PRIVATE_SECTIONS = [
   {
     title: 'Phase 2 · AI Team Matchmaker',
     items: [
+      ['assessments', 'Skill Assessments', '/assessments'],
       ['target', 'Skill gap identification', '/team-matchmaker/skill-gap'],
       ['roles', 'Role recommendation', '/team-matchmaker/role-recommendation']
       ,['teams', 'Skill-based matching', '/team-matchmaker/skill-matching'],
@@ -89,6 +90,7 @@ function NavGlyph({ name, active }) {
   if (name === 'bookmark') return <Bookmark {...props} />;
   if (name === 'teams') return <Users {...props} />;
   if (name === 'target') return <Target {...props} />;
+  if (name === 'assessments') return <ClipboardCheck {...props} />;
   if (name === 'roles') return <BriefcaseBusiness {...props} />;
   if (name === 'sparkles') return <Sparkles {...props} />;
   if (name === 'feasibility') return <ClipboardCheck {...props} />;

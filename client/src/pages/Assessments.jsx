@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Award, Braces, CheckCircle2, Clock3, Code2, Lightbulb, Play, Send, Sparkles } from 'lucide-react';
+import { Award, Braces, CheckCircle2, Clock3, Code2, Lightbulb, ListChecks, Play, RefreshCw, RotateCcw, Send, ShieldCheck, Sparkles } from 'lucide-react';
 import api from '../services/api';
 import './Assessments.css';
 
@@ -24,6 +24,13 @@ const choices = [
     title: 'Conceptual understanding',
     badge: 'Written Explanations',
     description: 'Explain core concepts, apply them to scenarios, and get structured feedback.'
+  },
+  {
+    id: 'adaptive-quiz',
+    icon: ListChecks,
+    title: 'Adaptive quiz',
+    badge: 'AI MCQs',
+    description: 'Answer skill-focused multiple-choice questions with difficulty tracked as you progress.'
   }
 ];
 const languages = ['Python', 'JavaScript', 'Java', 'C', 'C++'];
@@ -32,10 +39,10 @@ const inferLanguageFromSkill = (skillText) => {
   const s = skillText.trim().toLowerCase();
   if (!s) return null;
   if (s === 'c++' || s.includes('cpp') || s.includes('c++')) return 'C++';
-  if (s === 'c' || /^c/.test(s)) return 'C';
   if (s.includes('python') || s === 'py') return 'Python';
   if (s.includes('javascript') || s === 'js' || s.includes('node') || s.includes('react') || s.includes('typescript')) return 'JavaScript';
   if (s.includes('java') && !s.includes('javascript')) return 'Java';
+  if (s === 'c') return 'C';
   return null;
 };
 
@@ -45,7 +52,6 @@ export default function Assessments() {
   const [languageTouched, setLanguageTouched] = useState(false);
   const [assessment, setAssessment] = useState(null);
   const [answers, setAnswers] = useState([]);
-  const [predictionCode, setPredictionCode] = useState('');
   const [modificationTask, setModificationTask] = useState('');
   const [originalExecResult, setOriginalExecResult] = useState(null);
   const [modifiedExecResult, setModifiedExecResult] = useState(null);
@@ -55,6 +61,10 @@ export default function Assessments() {
   const [history, setHistory] = useState([]);
   const [historyFilter, setHistoryFilter] = useState('all');
   const [selectedResult, setSelectedResult] = useState(null);
+  const [cycles, setCycles] = useState([]);
+  const [verifiedSkills, setVerifiedSkills] = useState([]);
+  const [retryingCycle, setRetryingCycle] = useState('');
+  const [quizNextPending, setQuizNextPending] = useState(false);
 
   const selectedChoice = useMemo(() => choices.find((c) => c.id === module) || null, [module]);
 
@@ -78,8 +88,13 @@ export default function Assessments() {
     return history;
   }, [history, historyFilter]);
 
-  const loadHistory = () => {
-    api.get('/assessments').then(({ data }) => setHistory(data.assessments || [])).catch(() => {});
+  const loadHistory = async () => {
+    try {
+      const [assessmentResponse, skillResponse] = await Promise.all([api.get('/assessments'), api.get('/assessments/verified-skills')]);
+      setHistory(assessmentResponse.data.assessments || []);
+      setCycles(assessmentResponse.data.cycles || []);
+      setVerifiedSkills(skillResponse.data.verifiedSkills || []);
+    } catch { /* keep the current view usable if a background refresh fails */ }
   };
 
   useEffect(() => { loadHistory(); }, []);
@@ -91,6 +106,7 @@ export default function Assessments() {
 
   const formattedTime = useMemo(() => `${String(Math.floor(remaining / 60)).padStart(2, '0')}:${String(remaining % 60).padStart(2, '0')}`, [remaining]);
   const updateAnswer = (index, key, value) => setAnswers((current) => current.map((item, i) => i === index ? { ...item, [key]: value } : item));
+  const selectedSkillCycle = useMemo(() => cycles.find((cycle) => cycle.normalizedSkill === settings.skill.trim().toLowerCase().replace(/\s+/g, ' ') && cycle.status === 'collecting'), [cycles, settings.skill]);
 
   const handleSkillChange = (value) => {
     const inferred = !languageTouched ? inferLanguageFromSkill(value) : null;
@@ -129,9 +145,8 @@ export default function Assessments() {
       setAssessment(activeDoc);
       setAnswers((activeDoc.questions || []).map((q) => ({
         code: q.originalCode || q.starterCode || '',
-        modifiedCode: ''
+        modifiedCode: '', selectedOption: null
       })));
-      setPredictionCode(q0.modifiedCode || '');
       setModificationTask(q0.modificationTask || q0.changeExplanation || '');
       setOriginalExecResult(null);
       setModifiedExecResult(null);
@@ -142,11 +157,14 @@ export default function Assessments() {
     }
   };
 
-  const start = async () => {
+  const start = async (startNewCycle = false) => {
     setBusy(true); setMessage('');
     const effectiveCount = module === 'prediction' ? 1 : settings.count;
+    // React passes the click event to a handler used directly as onClick. Keep
+    // this field strictly boolean so Axios never tries to serialize that event.
+    const newCycleRequested = startNewCycle === true;
     try {
-      const { data } = await api.post('/assessments', { ...settings, count: effectiveCount, module });
+      const { data } = await api.post('/assessments', { ...settings, count: effectiveCount, module, startNewCycle: newCycleRequested });
       const created = data.assessment;
       setAssessment(created);
       setAnswers((created.questions || []).map((q) => ({
@@ -154,16 +172,27 @@ export default function Assessments() {
         originalPrediction: '',
         modifiedCode: '',
         modifiedPrediction: '',
-        answer: ''
+        answer: '',
+        selectedOption: null
       })));
-      setPredictionCode('');
       setModificationTask(created.questions?.[0]?.modificationTask || created.questions?.[0]?.changeExplanation || '');
       setOriginalExecResult(null);
       setModifiedExecResult(null);
       setSelectedResult(null);
+      setQuizNextPending(false);
       loadHistory();
     } catch (error) {
-      setMessage(error.response?.data?.message || 'Could not generate this assessment. Check that the AI service is configured.');
+      // Do not log request bodies, authorization headers, cookies, or provider
+      // responses. This identifies whether serialization, transport, or API
+      // handling failed without exposing sensitive data.
+      console.error('Assessment generation request failed.', {
+        phase: error.response ? 'api-response' : error.request ? 'transport' : 'request-preparation',
+        status: error.response?.status,
+        message: String(error.message || 'Unknown request error').slice(0, 300)
+      });
+      setMessage(error.response?.data?.message || (error.request
+        ? 'Could not reach the assessment service. Check the API URL, server availability, and browser network/CORS diagnostics.'
+        : 'Could not prepare the assessment request. Please retry.'));
     } finally {
       setBusy(false);
     }
@@ -212,10 +241,8 @@ export default function Assessments() {
     try {
       const { data } = await api.post(`/assessments/${assessment._id}/prediction/reveal`, {
         prediction: answers[0]?.originalPrediction || '',
-        code: currentCode,
-        execution: originalExecResult
+        code: currentCode
       });
-      setPredictionCode(data.modifiedCode || '');
       setModificationTask(data.modificationTask || assessment.questions?.[0]?.modificationTask || assessment.questions?.[0]?.changeExplanation || '');
       setAnswers((current) => current.map((item, idx) => idx === 0 ? {
         ...item,
@@ -252,6 +279,7 @@ export default function Assessments() {
       setAssessment(data.assessment);
       setHistory((items) => [data.assessment, ...items.filter((item) => item._id !== data.assessment._id)]);
       setSelectedResult(data.assessment);
+      await loadHistory();
     } catch (error) {
       setMessage(error.response?.data?.message || 'Submission failed. Please review your answers and try again.');
     } finally {
@@ -259,12 +287,61 @@ export default function Assessments() {
     }
   };
 
+  const loadNextAdaptiveQuestion = async () => {
+    try {
+      const { data } = await api.post(`/assessments/${assessment._id}/quiz/next`);
+      setQuizNextPending(false);
+      if (data.completed) {
+        setAssessment(data.assessment);
+        setHistory((items) => [data.assessment, ...items.filter((item) => item._id !== data.assessment._id)]);
+        setSelectedResult(data.assessment);
+        setMessage(`Quiz completed. Your final score is ${data.assessment.score}/100.`);
+        await loadHistory();
+      } else {
+        setAssessment(data.assessment);
+        setAnswers([{ selectedOption: null }]);
+        setMessage(`Answer recorded. Moving to ${data.progress?.difficulty || data.assessment.adaptive?.currentDifficulty || 'the next'} difficulty.`);
+      }
+    } catch (error) {
+      setQuizNextPending(true);
+      setMessage(error.response?.data?.message || 'Your answer was saved, but the next question is not ready. Try again shortly.');
+    }
+  };
+
+  const submitAdaptiveAnswer = async () => {
+    const selectedOption = answers[0]?.selectedOption;
+    const questionIndex = assessment?.adaptive?.currentQuestionIndex ?? 0;
+    if (!Number.isInteger(selectedOption)) {
+      setMessage('Choose one answer before continuing.');
+      return;
+    }
+    setBusy(true); setMessage('');
+    try {
+      await api.post(`/assessments/${assessment._id}/quiz/answer`, { selectedOption, questionIndex });
+      setQuizNextPending(true);
+      await loadNextAdaptiveQuestion();
+    } catch (error) {
+      setMessage(error.response?.data?.message || 'Could not record this answer. Please retry.');
+    } finally { setBusy(false); }
+  };
+
+  const retryAggregation = async (cycleId) => {
+    setRetryingCycle(cycleId); setMessage('');
+    try {
+      const { data } = await api.post(`/assessments/cycles/${cycleId}/aggregation/retry`);
+      setCycles((items) => items.map((cycle) => cycle._id === cycleId ? { ...cycle, aggregation: { ...cycle.aggregation, ...data.aggregation } } : cycle));
+      setMessage(data.aggregation.status === 'completed' ? 'Verified skill score generated.' : 'Aggregation retry requested. Its durable status is shown below.');
+      await loadHistory();
+    } catch (error) { setMessage(error.response?.data?.message || 'Could not retry verified-skill aggregation.'); }
+    finally { setRetryingCycle(''); }
+  };
+
   const runCode = async (index) => {
     await executeSnippet(answers[index]?.code || '', 'coding');
   };
 
   const getQuestionTag = (item) => {
-    if (item.module === 'conceptual') {
+    if (item.module === 'conceptual' || item.module === 'adaptive-quiz') {
       return [item.skill, item.questionType].filter(Boolean).join(' · ') || 'Conceptual';
     }
     return item.language || item.skill || '';
@@ -431,7 +508,7 @@ export default function Assessments() {
                     onChange={(e) => handleSkillChange(e.target.value)}
                   />
                 </label>
-                {module !== 'conceptual' ? (
+                {['coding', 'prediction'].includes(module) ? (
                   <label>
                     Programming language
                     <select
@@ -444,14 +521,14 @@ export default function Assessments() {
                       {languages.map((language) => <option key={language}>{language}</option>)}
                     </select>
                   </label>
-                ) : (
+                ) : module === 'conceptual' ? (
                   <label>
                     Question style
                     <select value={settings.questionType} onChange={(e) => setSettings({ ...settings, questionType: e.target.value })}>
                       {['Fundamental', 'Conceptual', 'Practical', 'Analytical', 'Scenario-based'].map((type) => <option key={type}>{type}</option>)}
                     </select>
                   </label>
-                )}
+                ) : <p className="stage-helper">Questions and answer keys are generated and evaluated securely by the backend.</p>}
               </div>
             </div>
 
@@ -476,14 +553,51 @@ export default function Assessments() {
                     {[15, 30, 45, 60, 90].map((n) => <option key={n} value={n}>{n} minutes</option>)}
                   </select>
                 </label>
-                <button className="assessment-primary" disabled={busy || !module || !settings.skill.trim()} onClick={start}>
+                <button className="assessment-primary" disabled={busy || !module || !settings.skill.trim()} onClick={() => start(false)}>
                   {busy ? 'Preparing…' : 'Generate assessment'} <span>→</span>
                 </button>
+                {selectedSkillCycle && (
+                  <button className="assessment-secondary" type="button" disabled={busy} onClick={() => start(true)}>
+                    <RotateCcw size={15} /> Start new cycle
+                  </button>
+                )}
               </div>
+              {selectedSkillCycle && <p className="stage-helper">A collecting {selectedSkillCycle.skill} cycle already exists. Starting a new cycle preserves its history and abandons its incomplete components.</p>}
             </div>
           </section>
 
           {message && <p className="assessment-message">{message}</p>}
+
+          <section className="assessment-history" aria-label="Assessment cycle status">
+            <div className="history-header-row">
+              <div><h2>Verified-skill cycles</h2><p>Completing an assessment and generating its verified skill record are separate server-side steps.</p></div>
+              <button type="button" className="filter-pill" disabled={busy} onClick={loadHistory}><RefreshCw size={13} /> Refresh</button>
+            </div>
+            {cycles.length ? cycles.slice(0, 8).map((cycle) => {
+              const aggregation = cycle.aggregation || { status: 'idle', attempts: 0 };
+              const retryable = cycle.status === 'collecting' && aggregation.status === 'failed';
+              return <div className="history-row" key={cycle._id}>
+                <div className="history-main">
+                  <b>{cycle.skill}</b>
+                  <div className="history-chips"><span className="meta-chip">Cycle: {cycle.status}</span><span className="meta-chip">Aggregation: {aggregation.status}</span>{aggregation.attempts ? <span className="meta-chip">Attempts: {aggregation.attempts}</span> : null}</div>
+                  {aggregation.status === 'pending' && <small>Assessment results are saved; remaining validated components are required before a verified score can be generated.</small>}
+                  {aggregation.status === 'processing' && <small>Verified-score generation is in progress and can recover safely if interrupted.</small>}
+                  {aggregation.status === 'failed' && <small>Recovery can be retried without resubmitting completed assessments.</small>}
+                  {aggregation.status === 'completed' && <small>Verified score finalized; historical components and score are immutable.</small>}
+                </div>
+                {retryable && <button type="button" className="assessment-secondary" disabled={retryingCycle === cycle._id} onClick={() => retryAggregation(cycle._id)}>{retryingCycle === cycle._id ? 'Retrying…' : 'Retry aggregation'}</button>}
+              </div>;
+            }) : <p className="assessment-empty">Cycles will appear after you generate an assessment.</p>}
+          </section>
+
+          <section className="assessment-history" aria-label="Verified skill scores">
+            <div className="history-header-row"><div><h2>Verified skills</h2><p>Scores are generated only by the backend after all four components in one cycle are complete.</p></div><ShieldCheck size={22} color="#495bb8" /></div>
+            {verifiedSkills.length ? verifiedSkills.map((record) => <article className="verified-skill-card" key={record._id}>
+              <div><b>{record.skill}</b><p><strong>{record.overallScore}/100</strong> · {record.proficiency}</p></div>
+              <div className="verified-components"><span>Quiz {record.componentScores?.['adaptive-quiz'] ?? '—'}</span><span>Coding {record.componentScores?.coding ?? '—'}</span><span>Prediction {record.componentScores?.prediction ?? '—'}</span><span>Conceptual {record.componentScores?.conceptual ?? '—'}</span></div>
+              <p>Coverage: {record.assessmentCoverage}% · Evidence quality: {record.confidence}/100. Evidence quality measures the completeness and reliability of assessment evidence; it is not a calibrated probability.</p>
+            </article>) : <p className="assessment-empty">No verified score yet. Complete the four modules in one assessment cycle.</p>}
+          </section>
 
           <section className="assessment-history">
             <div className="history-header-row">
@@ -555,7 +669,7 @@ export default function Assessments() {
           {assessment.questions.map((question, index) => (
             <article className="assessment-question" key={`${question.title}-${index}`}>
               <div className="question-meta">
-                <span>QUESTION {index + 1} OF {assessment.questions.length}</span>
+                <span>QUESTION {assessment.module === 'adaptive-quiz' ? (assessment.adaptive?.currentQuestionIndex ?? 0) + 1 : index + 1} OF {assessment.module === 'adaptive-quiz' ? assessment.questionCount : assessment.questions.length}</span>
                 <span>{getQuestionTag(assessment)}</span>
               </div>
               <h2>{question.title || 'Question'}</h2>
@@ -573,7 +687,7 @@ Expected output: ${sample.output ?? ''}`}</pre>
                   <textarea className="assessment-code" spellCheck="false" placeholder={question.starterCode || `# Write your ${assessment.language} solution here`} value={answers[index]?.code || ''} onChange={(e) => updateAnswer(index, 'code', e.target.value)} />
                   <div className="assessment-actions">
                     <button className="assessment-secondary" disabled={busy} onClick={() => runCode(index)}><Play size={15} /> Run sample</button>
-                    <span>Runs locally in dev mode or via Judge0 when configured.</span>
+                    <span>Runs through the secure execution service when configured.</span>
                   </div>
                 </>
               )}
@@ -642,12 +756,6 @@ Expected output: ${sample.output ?? ''}`}</pre>
                             <b>Assessment change task:</b>
                             <p>{modificationTask || question.changeExplanation}</p>
                           </div>
-                          {predictionCode && (
-                            <details className="hint-details">
-                              <summary>View reference target diff / example</summary>
-                              <pre>{predictionCode}</pre>
-                            </details>
-                          )}
                           <label>
                             Write your modified code (implement the change yourself)
                             <textarea
@@ -703,10 +811,31 @@ Expected output: ${sample.output ?? ''}`}</pre>
                   </label>
                 </>
               )}
+              {assessment.module === 'adaptive-quiz' && (
+                <>
+                  <p className="question-prompt">{question.prompt}</p>
+                  <p className="stage-helper">Current difficulty: <b>{assessment.adaptive?.currentDifficulty || question.difficulty}</b> · {Math.max(0, assessment.questionCount - (assessment.adaptive?.currentQuestionIndex ?? 0) - 1)} remaining after this question</p>
+                  <div className="quiz-options" role="radiogroup" aria-label={`Answer for question ${index + 1}`}>
+                    {(question.options || []).map((option, optionIndex) => (
+                      <label className="quiz-option" key={optionIndex}>
+                        <input type="radio" name={`quiz-${index}`} checked={answers[index]?.selectedOption === optionIndex} onChange={() => updateAnswer(index, 'selectedOption', optionIndex)} />
+                        <span>{option}</span>
+                      </label>
+                    ))}
+                  </div>
+                  {quizNextPending ? (
+                    <button className="assessment-primary inline-primary" disabled={busy || remaining === 0} onClick={async () => { setBusy(true); await loadNextAdaptiveQuestion(); setBusy(false); }}>
+                      {busy ? 'Loading…' : 'Load next question'} <RefreshCw size={16} />
+                    </button>
+                  ) : <button className="assessment-primary inline-primary" disabled={busy || remaining === 0} onClick={submitAdaptiveAnswer}>
+                    {busy ? 'Recording…' : 'Submit answer & continue'} <Send size={16} />
+                  </button>}
+                </>
+              )}
             </article>
           ))}
           {message && <p className="assessment-message">{message}</p>}
-          {assessment.module !== 'prediction' || assessment.predictionStage === 'modified' ? (
+          {assessment.module !== 'adaptive-quiz' && (assessment.module !== 'prediction' || assessment.predictionStage === 'modified') ? (
             <button className="assessment-primary submit-assessment" disabled={busy || remaining === 0} onClick={submit}>
               {busy ? 'Submitting…' : 'Submit assessment'} <Send size={16} />
             </button>
