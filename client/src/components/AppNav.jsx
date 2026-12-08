@@ -20,8 +20,7 @@ import {
   UserPlus,
   Users,
   Target,
-  BriefcaseBusiness,
-  Award
+  BriefcaseBusiness
 } from 'lucide-react';
 
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -52,8 +51,7 @@ const PRIVATE_SECTIONS = [
       ['target', 'Skill gap identification', '/team-matchmaker/skill-gap'],
       ['roles', 'Role recommendation', '/team-matchmaker/role-recommendation']
       ,['teams', 'Skill-based matching', '/team-matchmaker/skill-matching'],
-      ['notifications', 'My invitations', '/my-invitations'],
-      ['assessment', 'Verified skills', '/verified-skills']
+      ['notifications', 'My invitations', '/my-invitations']
     ]
   },
   {
@@ -92,7 +90,6 @@ function NavGlyph({ name, active }) {
   if (name === 'teams') return <Users {...props} />;
   if (name === 'target') return <Target {...props} />;
   if (name === 'roles') return <BriefcaseBusiness {...props} />;
-  if (name === 'assessment') return <Award {...props} />;
   if (name === 'sparkles') return <Sparkles {...props} />;
   if (name === 'feasibility') return <ClipboardCheck {...props} />;
   if (name === 'cpu') return <Cpu {...props} />;
