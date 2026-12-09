@@ -515,3 +515,31 @@
     letter-spacing: 0.02em;
   }
 }
+/* ===== Weekly Planning: match the rest of the workspace ===== */
+main.weekly-page .panel{min-height:0}
+main.weekly-page .weekly-empty.panel{min-height:0}
+
+main.weekly-page .weekly-controls button,
+main.weekly-page .weekly-edit{
+  box-sizing:border-box;min-height:38px;padding:0 .95rem;border-radius:8px;
+  font-size:.78rem;font-weight:700;line-height:1;
+}
+main.weekly-page .weekly-plan-actions{align-items:center;gap:.5rem}
+main.weekly-page .weekly-plan-actions button,
+main.weekly-page .weekly-empty button{gap:.4rem}
+
+main.weekly-page .weekly-project-picker select{min-height:40px;border-radius:8px}
+
+main.weekly-page .weekly-roadmap-note{
+  gap:1rem;padding:.9rem 1.2rem;
+  border:1px solid var(--border);border-radius:14px;
+  background:var(--card);color:var(--card-foreground);
+}
+
+/* Status chips: use theme colours instead of fixed light colours */
+main.weekly-page .weekly-status.approved{background:var(--success-bg);color:var(--success)}
+main.weekly-page .weekly-status.draft{background:var(--warning-bg);color:var(--warning)}
+main.weekly-page .weekly-task-status{background:var(--secondary);color:var(--secondary-foreground)}
+main.weekly-page .weekly-task-status.completed{background:var(--success-bg);color:var(--success)}
+main.weekly-page .weekly-task-status.blocked{background:var(--error-bg);color:var(--error)}
+main.weekly-page .weekly-task-status.in-progress{background:var(--primary-soft);color:var(--primary)}

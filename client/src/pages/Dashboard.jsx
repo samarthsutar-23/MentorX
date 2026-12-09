@@ -101,7 +101,7 @@ export default function Dashboard() {
       loadDiscoverProjects();
     }
 
-    if (active === 'Saved ideas') {
+    if (active === 'Saved ideas' || active === 'My projects') {
       loadSavedIdeas();
     }
   }, [active]);
@@ -363,9 +363,31 @@ export default function Dashboard() {
         )}
 
       </div>
+
+      <div className="my-saved-ideas">
+        <div className="my-saved-ideas-head">
+          <h3>Saved ideas <span>{savedIdeas.length}</span></h3>
+          <button className="text-button" onClick={() => setActive('Saved ideas')}>View all →</button>
+        </div>
+        {savedIdeas.length ? (
+          <div className="project-list">
+            {savedIdeas.map((idea) => (
+              <article className="project-card saved-idea-card" key={idea._id}>
+                <span className="project-status in-progress">{idea.personalizedMatch?.overallScore || 0}% match</span>
+                <h3>{idea.title}</h3>
+                <p>{idea.description}</p>
+                <p className="saved-idea-meta">{idea.difficulty} · {idea.estimatedDuration} · {idea.estimatedBudget}</p>
+                <div className="chips">{idea.technologyStack?.slice(0, 4).map((tech) => <span key={tech}>{tech}</span>)}</div>
+                <button className="text-button saved-report-button" onClick={() => navigate(`/project-mentor/report/${idea._id}`)}>Open report</button>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className="my-saved-ideas-empty">No saved ideas yet. Generate ideas in AI Project Mentor and click Save idea.</p>
+        )}
+      </div>
     </section>
   );
-
   /* =========================
      DISCOVER TEAMS
   ========================= */
