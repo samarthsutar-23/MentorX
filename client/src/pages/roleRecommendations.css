@@ -579,3 +579,13 @@
   .role-page .role-filters select { flex: 1; min-width: 100px; }
   .role-intro-actions .role-btn { flex: 1; }
 }
+/* Search bar cleanup (Search member or role) */
+.role-page .role-filters label>input,
+.role-page .role-filters label>input:focus,
+.role-page .role-filters label>input:focus-visible{
+  margin:0;
+  border:0;
+  background:transparent;
+  box-shadow:none;
+  outline:0;
+}
