@@ -19,3 +19,24 @@
 .task-title-row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.task-status{padding:.2rem .45rem;border-radius:99px;background:var(--secondary);color:var(--secondary-foreground)!important;font-size:.63rem!important;font-weight:700}.status-completed{background:var(--success-bg);color:var(--success)!important}.status-blocked{background:var(--error-bg);color:var(--error)!important}.task-list p{margin:0}.task-warning{color:var(--warning)!important}.progress-empty{min-height:0}.progress-empty p{color:var(--muted);font-size:.82rem}.progress-empty .progress-primary{margin-top:.3rem}.progress-empty-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.3rem}.progress-roadmap-notice{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.2rem}.progress-roadmap-notice h2{margin:0;color:var(--card-foreground);font:750 1rem 'Plus Jakarta Sans',sans-serif}.progress-roadmap-notice p{margin:.3rem 0 0;color:var(--muted);font-size:.76rem;line-height:1.5}.progress-insights{display:grid;gap:.55rem;margin:.7rem 0;padding-left:1.15rem;color:var(--muted-strong);font-size:.76rem;line-height:1.5}.progress-page>.alert{margin:0}
 @media(max-width:900px){.progress-columns{grid-template-columns:minmax(0,1fr)}.progress-overview{gap:1rem}.task-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.progress-page{padding:1.25rem .9rem 2rem!important}.progress-heading,.progress-roadmap-notice{align-items:stretch;flex-direction:column}.progress-project-picker{min-width:0}.progress-overview{grid-template-columns:minmax(0,1fr);gap:1rem}.progress-stats{justify-content:space-between;gap:.6rem}.progress-stats div{min-width:60px}.phase-edit-row{grid-template-columns:1fr 32px}.phase-edit-row input:nth-child(2){grid-column:1}.phase-edit-row input:nth-child(3){grid-column:1}.phase-edit-row button{grid-column:2;grid-row:1}.progress-section{padding:.9rem}.progress-section-title{align-items:flex-start;flex-direction:column}.progress-form,.task-form{grid-template-columns:minmax(0,1fr)}.task-form>label:nth-of-type(2){grid-column:auto}.dependency-picker{grid-column:auto}.progress-primary,.progress-secondary{max-width:100%}.task-list article{gap:.3rem}.progress-row-actions{flex-direction:column}}
+/* ===== Project Workspace: alignment + consistent controls ===== */
+main.progress-page .panel{min-height:0}
+
+main.progress-page .progress-section-title{align-items:flex-start}
+main.progress-page .progress-section-title .progress-primary,
+main.progress-page .progress-section-title .progress-secondary{flex:none}
+
+main.progress-page .progress-primary,
+main.progress-page .progress-secondary,
+main.weekly-page .progress-primary,
+main.weekly-page .progress-secondary{
+  box-sizing:border-box;min-height:38px;padding:0 .95rem;
+  border-radius:8px;font-size:.78rem;font-weight:700;line-height:1;
+}
+main.progress-page .progress-primary,
+main.weekly-page .progress-primary{border:1px solid var(--primary)}
+main.progress-page .progress-secondary:hover:not(:disabled),
+main.weekly-page .progress-secondary:hover:not(:disabled){border-color:var(--primary);background:var(--panel-hover)}
+
+main.progress-page .progress-project-picker select{min-height:40px;box-sizing:border-box}
+main.progress-page .progress-roadmap-notice .progress-secondary{flex:none}

@@ -34,34 +34,35 @@ const PRIVATE_SECTIONS = [
     items: [
       ['home', 'Home', '/dashboard', 'Home'],
       ['projects', 'My projects', '/dashboard', 'My projects'],
-      ['progress', 'Project progress', '/project-mentor/progress'],
-      ['roadmap', 'Project roadmap', '/project-mentor/roadmap'],
-      ['weekly', 'Weekly planning', '/project-mentor/weekly-planning'],
       ['bookmark', 'Saved ideas', '/dashboard', 'Saved ideas'],
-      ['sparkles', 'AI Project Mentor', '/project-mentor/idea-generator'],
-      ['feasibility', 'Feasibility analysis', '/project-mentor/feasibility'],
-      ['cpu', 'Technology stack', '/project-mentor/technology-stack'],
-      ['details', 'Problem statements', '/project-mentor/problem-statement'],
-      ['research', 'Research papers', '/project-mentor/research-papers']
-    ]
-  },
-  {
-    title: 'Phase 2 · AI Team Matchmaker',
-    items: [
-      ['target', 'Skill gap identification', '/team-matchmaker/skill-gap'],
-      ['roles', 'Role recommendation', '/team-matchmaker/role-recommendation']
-      ,['teams', 'Skill-based matching', '/team-matchmaker/skill-matching'],
-      ['notifications', 'My invitations', '/my-invitations']
-    ]
-  },
-  {
-    title: 'Collaborate',
-    items: [
       ['teams', 'Discover teams', '/dashboard', 'Discover teams'],
       ['messages', 'Messages', '/dashboard', 'Messages']
     ]
+  },
+  {
+    title: 'Project Mentor',
+    items: [
+      ['sparkles', 'AI Project Mentor', '/project-mentor/idea-generator'],
+      ['details', 'Problem statements', '/project-mentor/problem-statement'],
+      ['research', 'Research papers', '/project-mentor/research-papers'],
+      ['feasibility', 'Feasibility analysis', '/project-mentor/feasibility'],
+      ['cpu', 'Technology stack', '/project-mentor/technology-stack'],
+      ['roadmap', 'Project roadmap', '/project-mentor/roadmap'],
+      ['weekly', 'Weekly planning', '/project-mentor/weekly-planning'],
+      ['progress', 'Project progress', '/project-mentor/progress']
+    ]
+  },
+  {
+    title: 'Team Matchmaker',
+    items: [
+      ['target', 'Skill gap identification', '/team-matchmaker/skill-gap'],
+      ['roles', 'Role recommendation', '/team-matchmaker/role-recommendation'],
+      ['teams', 'Skill-based matching', '/team-matchmaker/skill-matching'],
+      ['notifications', 'My invitations', '/my-invitations']
+    ]
   }
 ];
+  
 
 const PUBLIC_SECTIONS = [
   {
@@ -216,6 +217,7 @@ export default function AppNav({ expanded, onToggle, dashboard = false }) {
                         ? 'nav-item active'
                         : 'nav-item'
                     }
+                    data-icon={item[0]}
                     title={item[1]}
                     aria-label={item[1]}
                     onClick={() => go(item)}
