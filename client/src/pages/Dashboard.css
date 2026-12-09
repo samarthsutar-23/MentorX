@@ -222,3 +222,36 @@
 .dash-page .my-saved-ideas-head h3 span { padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--teal) 15%, transparent); color: var(--teal); font-size: 12px; font-weight: 800; }
 .dash-page .my-saved-ideas-head .text-button { color: var(--teal); font-weight: 800; }
 .dash-page .my-saved-ideas-empty { margin: 0; padding: 18px 20px; border: 1px dashed var(--border); border-radius: 14px; color: var(--muted); font-size: 14px; }
+
+/* Search bar: hide the browser's built-in clear (x) so only the custom clear button shows */
+.dash-page .dx-search input[type="search"]::-webkit-search-cancel-button,
+.dash-page .dx-search input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+/* ===== Dashboard: balanced layout for "Skills, interests & experience" ===== */
+/* Recent projects stays top-left, the profile + Saved ideas column stays top-right,
+   and the Skills card becomes a full-width row beneath both. */
+.dash-page .dx-grid{
+  grid-template-rows:auto 1fr auto;
+  column-gap:1.25rem;
+  row-gap:24px;
+}
+.dash-page .dx-grid>.dx-col:not(.dx-side){display:contents}
+.dash-page .dx-grid>.dx-col:not(.dx-side)>.dx-section-head{grid-column:1;grid-row:1}
+.dash-page .dx-grid>.dx-col:not(.dx-side)>.dx-projects,
+.dash-page .dx-grid>.dx-col:not(.dx-side)>.dx-empty{grid-column:1;grid-row:2;align-self:start}
+.dash-page .dx-grid>.dx-col:not(.dx-side)>#profile-editor{grid-column:1/-1;grid-row:3}
+.dash-page .dx-grid>.dx-side{grid-column:2;grid-row:1/span 2}
+
+/* Wide card: Skills | Interests | Experience | Save button on one aligned row */
+@media(min-width:1101px){
+  .dash-page #profile-editor .dx-form{
+    grid-template-columns:repeat(3,minmax(0,1fr)) auto;
+    align-items:end;
+    gap:16px 20px;
+  }
+  .dash-page #profile-editor .dx-form .dx-btn{grid-column:auto;justify-self:stretch}
+}
+
+/* Single-column screens: keep the original order (projects, skills, then side column) */
+@media(max-width:1100px){
+  .dash-page .dx-grid>.dx-side{grid-column:1;grid-row:4}
+}
