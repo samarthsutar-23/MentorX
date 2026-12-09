@@ -65,12 +65,17 @@ const isTemporaryNetworkError = (error) => ['AbortError', 'TimeoutError'].includ
   || /network error|fetch failed|socket hang up|timed? out/i.test(String(error?.message || ''));
 
 export const isTransientGeminiError = (error) => [408, 429, 500, 502, 503, 504].includes(getStatus(error)) || isTemporaryNetworkError(error);
+export const isModelAvailabilityError = (error) => {
+  const status = getStatus(error);
+  return status === 404 || /(?:model|resource).*(?:not found|not available|unsupported)|not found.*(?:model|resource)/i.test(String(error?.message || ''));
+};
 
 const toProviderAppError = (error) => {
   const status = getStatus(error);
   if (status === 401 || status === 403) return new AppError('AI service authentication failed. Please check the Gemini API configuration.', 503);
   if (status === 400) return new AppError('The AI provider rejected this request. Please review the supplied project details and try again.', 400);
   if (status === 404) return new AppError('The configured Gemini model is unavailable. Please check the Gemini API configuration.', 503);
+  if (status === 429) return new AppError('The AI service quota is currently exhausted. Please try again later.', 503);
   if (status === 408 || ['AbortError', 'TimeoutError'].includes(error?.name)) return new AppError('The AI provider timed out. Please try again in a moment.', 504);
   if (isTransientGeminiError(error)) return new AppError('The AI provider is temporarily unavailable. Please try again in a moment.', 503);
   return new AppError('The AI service could not complete the request right now. Please try again in a moment.', 502);
@@ -100,9 +105,10 @@ export const generateGeminiContent = async ({ contents, config = {} }) => {
   const models = getGeminiModels();
   const candidates = models.flatMap((model) => keys.map((apiKey, keyIndex) => ({ model, apiKey, keyIndex })));
   const { maxAttempts, retryBaseDelayMs, timeoutMs } = getRequestSettings();
+  const candidateAttempts = Math.max(maxAttempts, candidates.length);
   let lastError;
 
-  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+  for (let attempt = 0; attempt < candidateAttempts; attempt += 1) {
     const candidate = candidates[attempt % candidates.length];
     if (attempt > 0) await wait(retryBaseDelayMs * (2 ** (attempt - 1)));
     try {
@@ -114,8 +120,11 @@ export const generateGeminiContent = async ({ contents, config = {} }) => {
     } catch (error) {
       lastError = error;
       const status = getStatus(error);
-      console.warn('Gemini provider request failed:', { ...providerDiagnostics(error, status, timeoutMs), model: candidate.model, attempt: attempt + 1, keyIndex: candidate.keyIndex, willRetry: isTransientGeminiError(error) && attempt + 1 < maxAttempts });
-      if (!isTransientGeminiError(error)) throw toProviderAppError(error);
+      const retryableCandidate = isTransientGeminiError(error) || isModelAvailabilityError(error);
+      console.warn('Gemini provider request failed:', { ...providerDiagnostics(error, status, timeoutMs), model: candidate.model, attempt: attempt + 1, keyIndex: candidate.keyIndex, willRetry: retryableCandidate && attempt + 1 < candidateAttempts });
+      // A configured fallback is meaningful for a model/resource 404. Do not
+      // silently invent another model; only candidates from the environment are used.
+      if (!retryableCandidate) throw toProviderAppError(error);
     }
   }
   throw toProviderAppError(lastError);

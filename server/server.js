@@ -5,6 +5,7 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 
 import { connectDatabase } from './config/db.js';
+import { createAggregationRecoveryWorker } from './services/aggregationRecoveryWorker.js';
 
 import authRoutes from './routes/authRoutes.js';
 import projectRoutes from './routes/projectRoutes.js';
@@ -16,6 +17,7 @@ import weeklyPlanningRoutes from './routes/weeklyPlanningRoutes.js';
 import skillGapRoutes from './routes/skillGapRoutes.js';
 import roleRecommendationRoutes from './routes/roleRecommendationRoutes.js';
 import teamMatchingRoutes from './routes/teamMatchingRoutes.js';
+import assessmentRoutes from './routes/assessmentRoutes.js';
 
 import {
   errorHandler,
@@ -25,15 +27,6 @@ import {
 import {
   logGeminiConfiguration
 } from './services/geminiClient.js';
-
-if (
-  !process.env.MONGODB_URI ||
-  !process.env.JWT_SECRET
-) {
-  throw new Error(
-    'MONGODB_URI and JWT_SECRET must be configured in .env.'
-  );
-}
 
 const app = express();
 
@@ -87,6 +80,7 @@ app.use('/api/research-papers', researchPaperRoutes);
 app.use('/api/feasibility-analyses', feasibilityRoutes);
 app.use('/api/role-recommendations', roleRecommendationRoutes);
 app.use('/api/team-matching', teamMatchingRoutes);
+app.use('/api/assessments', assessmentRoutes);
 // Error handling
 app.use(notFound);
 app.use(errorHandler);
@@ -94,7 +88,9 @@ app.use(errorHandler);
 // Connect database and start server
 connectDatabase()
   .then(() => {
-    app.listen(
+    const aggregationWorker = createAggregationRecoveryWorker();
+    aggregationWorker.start();
+    const server = app.listen(
       process.env.PORT || 5000,
       () => {
         console.log(
@@ -104,6 +100,12 @@ connectDatabase()
         logGeminiConfiguration();
       }
     );
+    const shutdown = async () => {
+      await aggregationWorker.stop();
+      server.close(() => process.exit(0));
+    };
+    process.once('SIGTERM', shutdown);
+    process.once('SIGINT', shutdown);
   })
   .catch((error) => {
     console.error(
